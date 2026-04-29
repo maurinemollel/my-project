@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Timetable</title>
+<link rel="stylesheet" href="timetable.css">
+</head>
+<body>
+
+<h2 class="title">📚 My Interactive Timetable</h2>
+
+<button class="open-btn" onclick="openForm()">➕ Add Study Session</button>
+
+<div id="formPanel" class="slide-panel">
+  <h3>Add Timetable Entry</h3>
+  <input type="text" id="subject" placeholder="Subject">
+  <input type="time" id="time">
+  <select id="day">
+    <option>Monday</option><option>Tuesday</option>
+    <option>Wednesday</option><option>Thursday</option>
+    <option>Friday</option><option>Saturday</option>
+    <option>Sunday</option>
+  </select>
+  <button class="save-btn" onclick="addEntry()">Save</button>
+  <button class="close-btn" onclick="closeForm()">Cancel</button>
+</div>
+
+<table id="timetable">
+  <thead>
+    <tr>
+      <th>Day</th>
+      <th>Time</th>
+      <th>Subject</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody id="table-body"></tbody>
+</table>
+
+<div id="editModal" class="modal">
+  <div class="modal-content">
+    <h3>Edit Entry</h3>
+    <input type="text" id="editSubject">
+    <input type="time" id="editTime">
+    <select id="editDay">
+      <option>Monday</option><option>Tuesday</option>
+      <option>Wednesday</option><option>Thursday</option>
+      <option>Friday</option><option>Saturday</option>
+     </option>
+    </select>
+    <button class="save-btn" onclick="saveEdit()">Update</button>
+    <button class="close-btn" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script src="timetable.js"></script>
+</body>
+</html>

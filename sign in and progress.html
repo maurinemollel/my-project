@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyMate Full App</title>
+<style>
+  body {font-family: Arial; background:#f0f8ff; margin:0; padding:0;}
+  header {background:#1e90ff; color:white; padding:20px; text-align:center;}
+  .container {padding:20px; max-width:1000px; margin:auto;}
+  h2,h3,h4{color:#333;}
+  input, button, select {padding:10px; margin:5px 0; width:100%; max-width:300px;}
+  button {background:#1e90ff; color:white; border:none; cursor:pointer;}
+  button:hover{background:#104e8b;}
+  .dashboard {display:none;}
+  .progress-container {margin:10px 0;}
+  progress {width:100%; height:20px;}
+  .form-section {margin-bottom:20px; border:1px solid #ccc; padding:10px; background:#e6f2ff;}
+  .subject-container {margin:5px 0;}
+  .quiz-container {margin:20px 0; border:1px solid #ccc; padding:15px; background:#d9edf7; display:none;}
+  .quiz-option {margin:5px 0; padding:8px; background:#fff; border:1px solid #ccc; cursor:pointer;}
+  .quiz-option:hover {background:#cce0ff;}
+  .calculator {margin-top:20px; border:1px solid #ccc; padding:10px; max-width:300px;}
+  .calc-input {width:100%; padding:5px; font-size:16px;}
+  .calc-btn {padding:10px; width:70px; margin:5px; font-size:16px; cursor:pointer;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>StudyMate App - Forms 1 to 4</h1>
+</header>
+
+<div class="container">
+
+<!-- AUTH -->
+<div id="auth">
+  <h2>Register</h2>
+  <input type="text" id="regUser" placeholder="Username">
+  <input type="password" id="regPass" placeholder="Password">
+  <button onclick="register()">Register</button>
+
+  <h2>Sign In</h2>
+  <input type="text" id="loginUser" placeholder="Username">
+  <input type="password" id="loginPass" placeholder="Password">
+  <button onclick="login()">Login</button>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dashboard" id="dashboard">
+  <h2>Welcome, <span id="userDisplay"></span></h2>
+  <button onclick="logout()">Logout</button>
+
+  <div id="formsContainer"></div>
+
+  <!-- Quiz Container -->
+  <div id="quizContainer" class="quiz-container">
+    <h3 id="quizTitle"></h3>
+    <div id="quizQuestion"></div>
+    <div id="quizOptions"></div>
+    <button onclick="nextQuestion()" id="nextBtn" style="display:none;">Next</button>
+  </div>
+
+  <!-- Calculator -->
+  <h3>Scientific Calculator</h3>
+  <div class="calculator">
+    <input type="text" id="calcDisplay" class="calc-input" readonly>
+    <br>
+    <button class="calc-btn" onclick="appendCalc('7')">7</button>
+    <button class="calc-btn" onclick="appendCalc('8')">8</button>
+    <button class="calc-btn" onclick="appendCalc('9')">9</button>
+    <button class="calc-btn" onclick="appendCalc('/')">/</button>
+    <br>
+    <button class="calc-btn" onclick="appendCalc('4')">4</button>
+    <button class="calc-btn" onclick="appendCalc('5')">5</button>
+    <button class="calc-btn" onclick="appendCalc('6')">6</button>
+    <button class="calc-btn" onclick="appendCalc('*')">*</button>
+    <br>
+    <button class="calc-btn" onclick="appendCalc('1')">1</button>
+    <button class="calc-btn" onclick="appendCalc('2')">2</button>
+    <button class="calc-btn" onclick="appendCalc('3')">3</button>
+    <button class="calc-btn" onclick="appendCalc('-')">-</button>
+    <br>
+    <button class="calc-btn" onclick="appendCalc('0')">0</button>
+    <button class="calc-btn" onclick="appendCalc('.')">.</button>
+    <button class="calc-btn" onclick="calculate()">=</button>
+    <button class="calc-btn" onclick="appendCalc('+')">+</button>
+    <br>
+    <button class="calc-btn" onclick="clearCalc()">C</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ---------------- AUTH ----------------
+function register(){
+  const user = document.getElementById('regUser').value;
+  const pass = document.getElementById('regPass').value;
+  if(!user||!pass){alert("Enter both fields");return;}
+  let users = JSON.parse(localStorage.getItem('users'))||{};
+  if(users[user]){alert("Username exists"); return;}
+  users[user]=pass;
+  localStorage.setItem('users',JSON.stringify(users));
+  alert("Registered! Login now.");
+}
+
+function login(){
+  const user = document.getElementById('loginUser').value;
+  const pass = document.getElementById('loginPass').value;
+  const users = JSON.parse(localStorage.getItem('users'))||{};
+  if(users[user]&&users[user]===pass){
+    localStorage.setItem('currentUser',user);
+    showDashboard();
+  }else alert("Wrong username or password");
+}
+
+function logout(){
+  localStorage.removeItem('currentUser');
+  document.getElementById('dashboard').style.display='none';
+  document.getElementById('auth').style.display='block';
+}
+
+// ---------------- DASHBOARD ----------------
+const forms = ["Form 1","Form 2","Form 3","Form 4"];
+const subjects = ["Mathematics","Physics","Chemistry","Biology","English","Kiswahili"];
+
+// Sample quizzes (you can expand later)
+const quizzes = {};
+forms.forEach(f=>{
+  subjects.forEach(s=>{
+    let id = s.replace(/\s/g,'')+f.replace(' ','');
+    quizzes[id]=[
+      {q:`Sample question for ${s} ${f}?`,options:["A","B","C"],answer:"A"}
+    ];
+  });
+});
+
+let currentQuiz=[], currentQuestion=0, currentSubject="";
+
+function showDashboard(){
+  const user=localStorage.getItem('currentUser');
+  document.getElementById('userDisplay').innerText=user;
+  document.getElementById('auth').style.display='none';
+  document.getElementById('dashboard').style.display='block';
+
+  const formsContainer=document.getElementById('formsContainer');
+  formsContainer.innerHTML="";
+  forms.forEach(f=>{
+    const formDiv=document.createElement('div');
+    formDiv.className='form-section';
+    const h3=document.createElement('h3');
+    h3.innerText=f;
+    formDiv.appendChild(h3);
+
+    subjects.forEach(s=>{
+      const subId=s.replace(/\s/g,'')+f.replace(' ','');
+      const label=document.createElement('label');
+      label.innerText=s;
+      const prog=document.createElement('progress');
+      prog.id=subId;
+      prog.value=0;
+      prog.max=100;
+      const btn=document.createElement('button');
+      btn.innerText="Take Quiz";
+      btn.onclick=()=>startQuiz(subId);
+
+      const div=document.createElement('div');
+      div.className='subject-container';
+      div.appendChild(label);
+      div.appendChild(prog);
+      div.appendChild(btn);
+      formDiv.appendChild(div);
+    });
+
+    formsContainer.appendChild(formDiv);
+  });
+
+  loadProgress();
+}
+
+function loadProgress(){
+  const user=localStorage.getItem('currentUser');
+  const allProgress=JSON.parse(localStorage.getItem('progress'))||{};
+  if(allProgress[user]){
+    for(let subj in allProgress[user]){
+      const elem=document.getElementById(subj);
+      if(elem) elem.value=allProgress[user][subj];
+    }
+  }
+}
+
+// ---------------- QUIZ ----------------
+function startQuiz(subId){
+  currentQuiz=quizzes[subId]||[];
+  currentQuestion=0;
+  currentSubject=subId;
+  document.getElementById('quizContainer').style.display='block';
+  showQuestion();
+}
+
+let score=0;
+function showQuestion(){
+  if(currentQuestion>=currentQuiz.length){finishQuiz(); return;}
+  const q=currentQuiz[currentQuestion];
+  document.getElementById('quizTitle').innerText="Quiz: "+currentSubject;
+  document.getElementById('quizQuestion').innerText=q.q;
+  const optionsDiv=document.getElementById('quizOptions');
+  optionsDiv.innerHTML="";
+  q.options.forEach(opt=>{
+    const btn=document.createElement('div');
+    btn.className='quiz-option';
+    btn.innerText=opt;
+    btn.onclick=()=>answerQuestion(opt);
+    optionsDiv.appendChild(btn);
+  });
+}
+
+function answerQuestion(ans){
+  if(ans===currentQuiz[currentQuestion].answer) score+=10;
+  currentQuestion++;
+  showQuestion();
+}
+
+function finishQuiz(){
+  alert("You scored "+score);
+  const user=localStorage.getItem('currentUser');
+  let allProgress=JSON.parse(localStorage.getItem('progress'))||{};
+  allProgress[user]=allProgress[user]||{};
+  allProgress[user][currentSubject]=score;
+  localStorage.setItem('progress',JSON.stringify(allProgress));
+  document.getElementById(currentSubject).value=score;
+  document.getElementById('quizContainer').style.display='none';
+  score=0;
+}
+
+// ---------------- CALCULATOR ----------------
+function appendCalc(v){document.getElementById('calcDisplay').value+=v;}
+function clearCalc(){document.getElementById('calcDisplay').value='';}
+function calculate(){try{document.getElementById('calcDisplay').value=eval(document.getElementById('calcDisplay').value);}catch(e){alert("Invalid");}}
+
+// ---------------- AUTO SHOW DASHBOARD ----------------
+window.onload=function(){
+  if(localStorage.getItem('currentUser')) showDashboard();
+}
+</script>
+
+</body>
+</html>

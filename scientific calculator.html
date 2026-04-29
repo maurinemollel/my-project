@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Science Calculator</title>
+</head>
+<body>
+  <h2>Science Calculator</h2>
+  
+  <input type="text" id="expression" placeholder="Enter calculation">
+  <button onclick="calculate()">Calculate</button>
+  
+  <p id="result"></p>
+
+  <script>
+    function calculate() {
+      let expr = document.getElementById("expression").value;
+      try {
+        // Evaluate math expressions safely
+        let result = eval(expr);
+        document.getElementById("result").innerText = "Result: " + result;
+      } catch (e) {
+        document.getElementById("result").innerText = "Error in expression";
+      }
+    }
+
+    // Extra science functions
+    function sqrt(x) { return Math.sqrt(x); }
+    function pow(base, exp) { return Math.pow(base, exp); }
+    function sin(deg) { return Math.sin(deg * Math.PI / 180); }
+    function cos(deg) { return Math.cos(deg * Math.PI / 180); }
+    function log10(x) { return Math.log10(x); }
+  </script>
+</body>
+</html>

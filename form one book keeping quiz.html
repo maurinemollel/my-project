@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book-Keeping Quiz</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="navbar">
+  <a href="homepage.html">🏠 Home</a>
+  <a href="notes.html">📚 Notes</a>
+  <a href="summary.html">✏️ Summary</a>
+  <a href="quiz.html">🧠 Quiz</a>
+  <a href="progress.html">📈 Progress</a>
+  <a href="timetable.html">🗓️ Timetable</a>
+  <a href="sign-in.html">Sign In →</a>
+</nav>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+/* Card */
+.quiz-card {
+    background: white;
+    padding: 25px;
+    width: 400px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+/* Header */
+.quiz-header {
+    margin-bottom: 15px;
+}
+
+.quiz-header h2 {
+    margin: 0;
+}
+
+.progress {
+    font-size: 14px;
+    color: gray;
+}
+
+/* Question */
+#question {
+    font-size: 18px;
+    margin: 20px 0;
+}
+
+/* Answers */
+.answer-btn {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.answer-btn:hover {
+    background: #f1f1f1;
+}
+
+.selected {
+    background: #007bff;
+    color: white;
+    border: none;
+}
+
+/* Buttons */
+.controls {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.next-btn {
+    background: #28a745;
+    color: white;
+}
+
+.end-btn {
+    background: #dc3545;
+    color: white;
+}
+
+/* Result */
+#result {
+    text-align: center;
+    font-size: 20px;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="quiz-card">
+
+    <div class="quiz-header">
+        <h2>⚡ Book-Keeping Quiz</h2>
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <div id="quiz-container">
+        <p id="question"></p>
+        <div id="answers"></div>
+    </div>
+
+    <div class="controls">
+        <button class="next-btn" onclick="nextQuestion()">Next</button>
+        <button class="end-btn" onclick="endQuiz()">End Quiz</button>
+    </div>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+// ================= QUESTIONS =================
+const quizData = [
+  {question:"What is Book-keeping?", options:["Recording financial transactions","Selling goods","Buying assets","Managing employees"], correct:0},
+  {question:"Which book records daily transactions?", options:["Ledger","Journal","Cash book","Trial balance"], correct:1},
+  {question:"Assets are what a business?", options:["Owes","Owns","Borrows","Lends"], correct:1},
+  {question:"Liabilities are what a business?", options:["Owns","Owes","Invests","Earns"], correct:1},
+  {question:"Capital refers to?", options:["Owner’s investment","Loan","Expense","Revenue"], correct:0},
+  {question:"Which document is issued by the seller?", options:["Receipt","Invoice","Voucher","Cheque"], correct:1},
+  {question:"Which book is also known as the principal book?", options:["Journal","Ledger","Cash book","Trial balance"], correct:1},
+  {question:"Debit entry means?", options:["Increase in assets","Decrease in assets","Increase in liabilities","Decrease in capital"], correct:0},
+  {question:"Credit entry means?", options:["Increase in expenses","Decrease in liabilities","Increase in liabilities","Decrease in assets"], correct:2},
+  {question:"Which account records cash transactions?", options:["Cash book","Ledger","Journal","Bank statement"], correct:0},
+  {question:"Trial balance is used to?", options:["Check accuracy","Record sales","Prepare invoice","Pay debts"], correct:0},
+  {question:"Double entry means?", options:["One entry","Two entries","Three entries","No entry"], correct:1},
+  {question:"Sales returns are also called?", options:["Returns inward","Returns outward","Purchases","Discounts"], correct:0},
+  {question:"Purchases returns are also called?", options:["Returns inward","Returns outward","Sales","Assets"], correct:1},
+  {question:"Which account is debited when cash is received?", options:["Cash","Sales","Capital","Expense"], correct:0},
+  {question:"Which account is credited when goods are sold?", options:["Cash","Sales","Expense","Asset"], correct:1},
+  {question:"Ledger contains?", options:["All accounts","Only cash","Only sales","Only purchases"], correct:0},
+  {question:"Balance sheet shows?", options:["Profit","Financial position","Cash flow","Expenses"], correct:1},
+  {question:"Income increases?", options:["Capital","Liabilities","Expenses","Loss"], correct:0},
+  {question:"Expenses decrease?", options:["Capital","Assets","Income","Liabilities"], correct:0},
+  {question:"Which document proves payment?", options:["Invoice","Receipt","Ledger","Voucher"], correct:1},
+  {question:"Bank overdraft is?", options:["Asset","Liability","Income","Expense"], correct:1},
+  {question:"Drawings are?", options:["Owner withdrawals","Expenses","Income","Assets"], correct:0},
+  {question:"Which account shows profit or loss?", options:["Trading account","Profit and loss account","Balance sheet","Cash book"], correct:1},
+  {question:"Stock is also called?", options:["Inventory","Capital","Expense","Liability"], correct:0}
+];
+
+
+
+// ================= VARIABLES =================
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+// ================= LOAD =================
+function loadQuestion() {
+    answered = false;
+
+    let q = quizData[currentQuestion];
+
+    document.getElementById("question").innerText = q.question;
+    document.getElementById("progress").innerText =
+        `Question ${currentQuestion + 1} of ${quizData.length}`;
+
+    let answersHTML = "";
+
+    q.options.forEach((option, index) => {
+        answersHTML += `
+        <button class="answer-btn" onclick="selectAnswer(this, ${index})">
+            ${option}
+        </button>`;
+    });
+
+    document.getElementById("answers").innerHTML = answersHTML;
+}
+
+// ================= SELECT =================
+function selectAnswer(button, index) {
+    if (answered) return;
+    answered = true;
+
+    let correctIndex = quizData[currentQuestion].correct;
+
+    let buttons = document.querySelectorAll(".answer-btn");
+
+    buttons.forEach((btn, i) => {
+        btn.disabled = true;
+
+        if (i === correctIndex) {
+            btn.style.background = "#28a745";
+            btn.style.color = "white";
+        }
+
+        if (i === index && i !== correctIndex) {
+            btn.style.background = "#dc3545";
+            btn.style.color = "white";
+        }
+    });
+
+    if (index === correctIndex) {
+        score++;
+    }
+}
+
+// ================= NEXT =================
+function nextQuestion() {
+    if (currentQuestion < quizData.length - 1) {
+        currentQuestion++;
+        loadQuestion();
+    } else {
+        endQuiz();
+    }
+}
+
+// ================= END =================
+function endQuiz() {
+    let total = quizData.length;
+    let percentage = ((score / total) * 100).toFixed(1);
+
+    document.getElementById("quiz-container").innerHTML = "";
+    document.querySelector(".controls").style.display = "none";
+
+    document.getElementById("result").innerHTML =
+        `🎉 Score: ${score}/${total}<br>(${percentage}%)`;
+}
+
+// ================= START =================
+loadQuestion();
+
+</script>
+
+</body>
+</html>

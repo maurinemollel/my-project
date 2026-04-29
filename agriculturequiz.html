@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agriculture Quiz</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+/* Card */
+.quiz-card {
+    background: white;
+    padding: 25px;
+    width: 400px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+/* Header */
+.quiz-header {
+    margin-bottom: 15px;
+}
+
+.quiz-header h2 {
+    margin: 0;
+}
+
+.progress {
+    font-size: 14px;
+    color: gray;
+}
+
+/* Question */
+#question {
+    font-size: 18px;
+    margin: 20px 0;
+}
+
+/* Answers */
+.answer-btn {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.answer-btn:hover {
+    background: #f1f1f1;
+}
+
+.selected {
+    background: #007bff;
+    color: white;
+    border: none;
+}
+
+/* Buttons */
+.controls {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.next-btn {
+    background: #28a745;
+    color: white;
+}
+
+.end-btn {
+    background: #dc3545;
+    color: white;
+}
+
+/* Result */
+#result {
+    text-align: center;
+    font-size: 20px;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="quiz-card">
+
+    <div class="quiz-header">
+        <h2>⚡ Agriculture Quiz</h2>
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <div id="quiz-container">
+        <p id="question"></p>
+        <div id="answers"></div>
+    </div>
+
+    <div class="controls">
+        <button class="next-btn" onclick="nextQuestion()">Next</button>
+        <button class="end-btn" onclick="endQuiz()">End Quiz</button>
+    </div>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+// ================= SUBJECTQUESTIONS =================
+const quizData = [
+  {question:"What is agriculture?", options:["Growing crops and rearing animals","Building houses","Mining minerals","Fishing only"], correct:0},
+  {question:"Which branch deals with crop production?", options:["Agronomy","Animal husbandry","Forestry","Fisheries"], correct:0},
+  {question:"Which branch deals with animals?", options:["Agronomy","Animal husbandry","Horticulture","Botany"], correct:1},
+  {question:"Soil is?", options:["Top layer of earth","Water","Air","Rock"], correct:0},
+  {question:"Which soil is best for crops?", options:["Loam","Sand","Clay","Gravel"], correct:0},
+  {question:"What is irrigation?", options:["Watering crops","Harvesting","Planting","Weeding"], correct:0},
+  {question:"Which tool is used for digging?", options:["Hoe","Panga","Spade","Fork"], correct:2},
+  {question:"What is manure?", options:["Animal waste fertilizer","Chemical","Water","Tool"], correct:0},
+  {question:"Compost manure comes from?", options:["Decomposed organic matter","Chemicals","Minerals","Water"], correct:0},
+  {question:"What is weeding?", options:["Removing unwanted plants","Planting seeds","Watering","Harvesting"], correct:0},
+
+  {question:"Crop rotation helps to?", options:["Improve soil fertility","Destroy crops","Dry soil","Flood land"], correct:0},
+  {question:"Mixed farming means?", options:["Crops and animals","Only crops","Only animals","Fishing"], correct:0},
+  {question:"Which is a cash crop?", options:["Coffee","Maize","Beans","Rice"], correct:0},
+  {question:"Which is a food crop?", options:["Maize","Tea","Cotton","Coffee"], correct:0},
+  {question:"Pests are?", options:["Harmful organisms","Helpful insects","Tools","Crops"], correct:0},
+  {question:"Diseases in plants are caused by?", options:["Pathogens","Water","Sunlight","Air"], correct:0},
+  {question:"Fertilizers are used to?", options:["Add nutrients","Kill crops","Dry soil","Harvest"], correct:0},
+  {question:"Organic farming uses?", options:["Natural inputs","Chemicals","Machines","Pesticides only"], correct:0},
+  {question:"Greenhouse is used for?", options:["Growing plants","Storing tools","Animal housing","Drying crops"], correct:0},
+  {question:"Mulching helps to?", options:["Retain soil moisture","Dry soil","Kill crops","Flood land"], correct:0},
+
+  {question:"Livestock refers to?", options:["Farm animals","Crops","Tools","Machines"], correct:0},
+  {question:"Which is a dairy animal?", options:["Cow","Goat","Sheep","Pig"], correct:0},
+  {question:"Poultry farming deals with?", options:["Birds","Fish","Crops","Trees"], correct:0},
+  {question:"Fish farming is called?", options:["Aquaculture","Horticulture","Forestry","Apiculture"], correct:0},
+  {question:"Beekeeping is called?", options:["Apiculture","Sericulture","Aquaculture","Horticulture"], correct:0},
+  {question:"Farm tools are used for?", options:["Work efficiency","Decoration","Storage","Selling"], correct:0},
+  {question:"Harvesting means?", options:["Collecting crops","Planting seeds","Watering","Weeding"], correct:0},
+  {question:"Post-harvest handling involves?", options:["Storage and processing","Planting","Weeding","Irrigation"], correct:0},
+  {question:"Soil erosion is?", options:["Wearing away of soil","Watering soil","Adding soil","Digging soil"], correct:0},
+  {question:"Terracing helps to?", options:["Reduce erosion","Increase erosion","Dry soil","Flood land"], correct:0}
+];
+
+
+// ================= VARIABLES =================
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+// ================= LOAD =================
+function loadQuestion() {
+    answered = false;
+
+    let q = quizData[currentQuestion];
+
+    document.getElementById("question").innerText = q.question;
+    document.getElementById("progress").innerText =
+        `Question ${currentQuestion + 1} of ${quizData.length}`;
+
+    let answersHTML = "";
+
+    q.options.forEach((option, index) => {
+        answersHTML += `
+        <button class="answer-btn" onclick="selectAnswer(this, ${index})">
+            ${option}
+        </button>`;
+    });
+
+    document.getElementById("answers").innerHTML = answersHTML;
+}
+
+// ================= SELECT =================
+function selectAnswer(button, index) {
+    if (answered) return;
+    answered = true;
+
+    let correctIndex = quizData[currentQuestion].correct;
+
+    let buttons = document.querySelectorAll(".answer-btn");
+
+    buttons.forEach((btn, i) => {
+        btn.disabled = true;
+
+        if (i === correctIndex) {
+            btn.style.background = "#28a745";
+            btn.style.color = "white";
+        }
+
+        if (i === index && i !== correctIndex) {
+            btn.style.background = "#dc3545";
+            btn.style.color = "white";
+        }
+    });
+
+    if (index === correctIndex) {
+        score++;
+    }
+}
+
+// ================= NEXT =================
+function nextQuestion() {
+    if (currentQuestion < quizData.length - 1) {
+        currentQuestion++;
+        loadQuestion();
+    } else {
+        endQuiz();
+    }
+}
+
+// ================= END =================
+function endQuiz() {
+    let total = quizData.length;
+    let percentage = ((score / total) * 100).toFixed(1);
+
+    document.getElementById("quiz-container").innerHTML = "";
+    document.querySelector(".controls").style.display = "none";
+
+    document.getElementById("result").innerHTML =
+        `🎉 Score: ${score}/${total}<br>(${percentage}%)`;
+}
+
+// ================= START =================
+loadQuestion();
+
+</script>
+
+</body>
+</html>

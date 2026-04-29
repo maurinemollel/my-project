@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Quiz</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Card */
+.quiz-card {
+    background: white;
+    padding: 25px;
+    width: 400px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+/* Header */
+.quiz-header {
+    margin-bottom: 15px;
+}
+
+.quiz-header h2 {
+    margin: 0;
+}
+
+.progress {
+    font-size: 14px;
+    color: gray;
+}
+
+/* Question */
+#question {
+    font-size: 18px;
+    margin: 20px 0;
+}
+
+/* Answers */
+.answer-btn {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.answer-btn:hover {
+    background: #f1f1f1;
+}
+
+.selected {
+    background: #007bff;
+    color: white;
+    border: none;
+}
+
+/* Buttons */
+.controls {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.next-btn {
+    background: #28a745;
+    color: white;
+}
+
+.end-btn {
+    background: #dc3545;
+    color: white;
+}
+
+/* Result */
+#result {
+    text-align: center;
+    font-size: 20px;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="quiz-card">
+
+    <div class="quiz-header">
+        <h2>⚡ Physics Quiz</h2>
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <div id="quiz-container">
+        <p id="question"></p>
+        <div id="answers"></div>
+    </div>
+
+    <div class="controls">
+        <button class="next-btn" onclick="nextQuestion()">Next</button>
+        <button class="end-btn" onclick="endQuiz()">End Quiz</button>
+    </div>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+// ================= QUESTIONS =================
+const quizData = [
+  {question:"Unit of force?", options:["Joule","Newton","Watt"], correct:1},
+  {question:"Speed is measured in?", options:["m/s","kg","N"], correct:0},
+  {question:"Acceleration formula?", options:["v/t","F/m","s/t"], correct:0},
+  {question:"SI unit of energy?", options:["Joule","Newton","Watt"], correct:0},
+  {question:"Who discovered gravity?", options:["Newton","Einstein","Galileo"], correct:0},
+  {question:"Unit of power?", options:["Watt","Newton","Joule"], correct:0},
+  {question:"Light travels fastest in?", options:["Vacuum","Water","Glass"], correct:0},
+  {question:"Charge of electron?", options:["Positive","Negative","Neutral"], correct:1},
+  {question:"Formula for work?", options:["F × d","m × a","v × t"], correct:0},
+  {question:"Unit of pressure?", options:["Pascal","Newton","Joule"], correct:0},
+  {question:"Instrument to measure current?", options:["Voltmeter","Ammeter","Barometer"], correct:1},
+  {question:"Unit of frequency?", options:["Hz","N","J"], correct:0},
+  {question:"Acceleration due to gravity?", options:["9.8 m/s²","10 m/s²","8 m/s²"], correct:0},
+  {question:"Lens used in magnifying glass?", options:["Convex","Concave","Plane"], correct:0},
+  {question:"Unit of resistance?", options:["Ohm","Volt","Ampere"], correct:0},
+  {question:"Formula for momentum?", options:["m × v","F × d","P × V"], correct:0},
+  {question:"SI unit of temperature?", options:["Kelvin","Celsius","Fahrenheit"], correct:0},
+  {question:"Sound cannot travel in?", options:["Vacuum","Air","Water"], correct:0},
+  {question:"Unit of electric charge?", options:["Coulomb","Ampere","Volt"], correct:0},
+  {question:"Instrument to measure mass?", options:["Balance","Thermometer","Barometer"], correct:0}
+];
+
+
+
+// ================= VARIABLES =================
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+// ================= LOAD =================
+function loadQuestion() {
+    answered = false;
+
+    let q = quizData[currentQuestion];
+
+    document.getElementById("question").innerText = q.question;
+    document.getElementById("progress").innerText =
+        `Question ${currentQuestion + 1} of ${quizData.length}`;
+
+    let answersHTML = "";
+
+    q.options.forEach((option, index) => {
+        answersHTML += `
+        <button class="answer-btn" onclick="selectAnswer(this, ${index})">
+            ${option}
+        </button>`;
+    });
+
+    document.getElementById("answers").innerHTML = answersHTML;
+}
+
+// ================= SELECT =================
+function selectAnswer(button, index) {
+    if (answered) return;
+    answered = true;
+
+    let correctIndex = quizData[currentQuestion].correct;
+
+    let buttons = document.querySelectorAll(".answer-btn");
+
+    buttons.forEach((btn, i) => {
+        btn.disabled = true;
+
+        if (i === correctIndex) {
+            btn.style.background = "#28a745";
+            btn.style.color = "white";
+        }
+
+        if (i === index && i !== correctIndex) {
+            btn.style.background = "#dc3545";
+            btn.style.color = "white";
+        }
+    });
+
+    if (index === correctIndex) {
+        score++;
+    }
+}
+
+// ================= NEXT =================
+function nextQuestion() {
+    if (currentQuestion < quizData.length - 1) {
+        currentQuestion++;
+        loadQuestion();
+    } else {
+        endQuiz();
+    }
+}
+
+// ================= END =================
+function endQuiz() {
+    let total = quizData.length;
+    let percentage = ((score / total) * 100).toFixed(1);
+
+    document.getElementById("quiz-container").innerHTML = "";
+    document.querySelector(".controls").style.display = "none";
+
+    document.getElementById("result").innerHTML =
+        `🎉 Score: ${score}/${total}<br>(${percentage}%)`;
+}
+
+// ================= START =================
+loadQuestion();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Animated Summary Dashboard</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+}
+
+/* ===== NAVBAR ===== */
+.navbar {
+    background: #0b1f3a; /* dark blue */
+    padding: 12px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    animation: slideDown 0.6s ease;
+}
+
+.navbar a {
+    text-decoration: none;
+    color: black;
+    background: white;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.navbar-divider {
+    height: 4px;
+    background: yellow;
+    width: 100%;
+}
+
+.navbar a:hover {
+    transform: scale(1.05);
+    background: #ddd;
+}
+
+.nav-signin-btn {
+    margin-left: auto;
+    background: orange !important;
+    color: white !important;
+}
+
+/* ===== MAIN LAYOUT ===== */
+.container {
+    display: flex;
+    height: calc(100vh - 60px);
+}
+
+/* ===== LEFT PANEL ===== */
+.left {
+    width: 40%;
+    background: #f1f3f6;
+    padding: 20px;
+    overflow-y: auto;
+    border-right: 2px solid #ddd;
+    animation: slideRight 0.7s ease;
+}
+
+.left h1 {
+    text-align: center;
+    color: orange;
+    animation: fadeIn 1s ease;
+}
+
+/* ===== SUMMARY ITEM ===== */
+.summary-item {
+    background: white;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: 0.3s;
+    opacity: 0;
+    transform: translateY(10px);
+    animation: popIn 0.5s forwards;
+}
+
+.summary-item:hover {
+    transform: scale(1.02);
+    background: #e9eef5;
+}
+
+.summary-title {
+    flex: 1;
+    cursor: pointer;
+}
+
+/* ===== RIGHT PANEL ===== */
+.right {
+    width: 60%;
+    padding: 30px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex;
+    flex-direction: column;
+    animation: slideLeft 0.7s ease;
+}
+
+.right h1 {
+    color: white;
+    animation: fadeIn 1s ease;
+}
+
+/* ===== INPUTS ===== */
+input[type="text"], textarea {
+    width: 100%;
+    padding: 15px;
+    border-radius: 12px;
+    border: none;
+    font-size: 16px;
+    outline: none;
+    margin-bottom: 15px;
+    transition: 0.3s;
+}
+
+input:focus, textarea:focus {
+    transform: scale(1.02);
+    box-shadow: 0 0 10px rgba(255,255,255,0.4);
+}
+
+textarea {
+    flex: 1;
+    resize: none;
+}
+
+/* ===== BUTTON ===== */
+button {
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: #ff6a00;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.05);
+    background: #ee0979;
+}
+
+.delete-btn {
+    background: #e74c3c;
+    margin-left: 10px;
+}
+
+.delete-btn:hover {
+    background: #c0392b;
+}
+
+/*===CSS for Table ===*/
+
+.summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.summary-table th {
+    background: #0b1f3a;
+    color: white;
+    padding: 12px;
+    text-align: left;
+}
+
+.summary-table td {
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+    vertical-align: top;
+}
+
+.summary-table tr:hover {
+    background: #f0f4ff;
+}
+
+
+/* ===== ANIMATIONS ===== */
+@keyframes slideDown {
+    from { transform: translateY(-100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes slideRight {
+    from { transform: translateX(-100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slideLeft {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes popIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="homepage.html">🏠 Home</a>
+  <a href="notes.html">📚 Notes</a>
+  <a href="summary.html">✏️ Summary</a>
+  <a href="quiz.html">🧠 Quiz</a>
+  <a href="progress.html">📈 Progress</a>
+  <a href="timetable.html">🗓️ Timetable</a>
+  <a href="sign-in.html" class="nav-signin-btn">Sign In →</a>
+</nav>
+
+<!-- YELLOW LINE -->
+<div class="navbar-divider"></div>
+
+<!-- MAIN -->
+<div class="container">
+
+    <!-- LEFT -->
+   <div class="left">
+    <h1>Saved Summaries</h1>
+
+    <table class="summary-table">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Summary</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="summaryList"></tbody>
+    </table>
+</div>
+
+    <!-- RIGHT -->
+    <div class="right">
+        <h1>Write Summary</h1>
+        <input type="text" id="summaryTitle" placeholder="Enter summary title">
+        <textarea id="summaryText" placeholder="Write your summary here!!"></textarea>
+        <button onclick="saveSummary()">Save Summary</button>
+    </div>
+
+</div>
+
+<script>
+let editingIndex = null;
+
+/* ===== SAFE INIT ===== */
+function getSummaries() {
+    try {
+        return JSON.parse(localStorage.getItem("summaries")) || [];
+    } catch (e) {
+        return [];
+    }
+}
+
+/* ===== SAVE SUMMARY ===== */
+function saveSummary() {
+    let title = document.getElementById("summaryTitle").value.trim();
+    let text = document.getElementById("summaryText").value.trim();
+
+    if (!title || !text) {
+        alert("Please enter both title and summary!");
+        return;
+    }
+
+    let summaries = getSummaries();
+
+    if (editingIndex !== null && editingIndex >= 0) {
+        summaries[editingIndex] = { title, text };
+        editingIndex = null;
+    } else {
+        summaries.push({ title, text });
+    }
+
+    localStorage.setItem("summaries", JSON.stringify(summaries));
+
+    document.getElementById("summaryTitle").value = "";
+    document.getElementById("summaryText").value = "";
+
+    loadSummaries();
+}
+
+/* ===== LOAD SUMMARIES ===== */
+function loadSummaries() {
+    let list = document.getElementById("summaryList");
+    list.innerHTML = "";
+
+    let summaries = getSummaries();
+
+    summaries.forEach((item, index) => {
+        let div = document.createElement("div");
+        div.className = "summary-item";
+
+        let titleDiv = document.createElement("div");
+        titleDiv.className = "summary-title";
+        titleDiv.innerText = item.title;
+
+        titleDiv.onclick = function () {
+            document.getElementById("summaryTitle").value = item.title;
+            document.getElementById("summaryText").value = item.text;
+            editingIndex = index;
+        };
+
+        let delBtn = document.createElement("button");
+        delBtn.className = "delete-btn";
+        delBtn.innerText = "Delete";
+
+        delBtn.onclick = function (e) {
+            e.stopPropagation();
+
+            let summaries = getSummaries();
+            summaries.splice(index, 1);
+
+            localStorage.setItem("summaries", JSON.stringify(summaries));
+
+            editingIndex = null;
+            document.getElementById("summaryTitle").value = "";
+            document.getElementById("summaryText").value = "";
+
+            <script>
+let editingIndex = null;
+
+function getSummaries() {
+    try {
+        return JSON.parse(localStorage.getItem("summaries")) || [];
+    } catch {
+        return [];
+    }
+}
+
+/* ===== SAVE ===== */
+function saveSummary() {
+    let title = document.getElementById("summaryTitle").value.trim();
+    let text = document.getElementById("summaryText").value.trim();
+
+    if (!title || !text) {
+        alert("Please enter both title and summary!");
+        return;
+    }
+
+    let summaries = getSummaries();
+
+    if (editingIndex !== null) {
+        summaries[editingIndex] = { title, text };
+        editingIndex = null;
+    } else {
+        summaries.push({ title, text });
+    }
+
+    localStorage.setItem("summaries", JSON.stringify(summaries));
+
+    document.getElementById("summaryTitle").value = "";
+    document.getElementById("summaryText").value = "";
+
+    loadSummaries();
+}
+
+/* ===== LOAD INTO TABLE ===== */
+function loadSummaries() {
+    let tableBody = document.getElementById("summaryList");
+    tableBody.innerHTML = "";
+
+    let summaries = getSummaries();
+
+    summaries.forEach((item, index) => {
+
+        let row = document.createElement("tr");
+
+        // TITLE CELL
+        let titleCell = document.createElement("td");
+        titleCell.innerText = item.title;
+        titleCell.style.cursor = "pointer";
+        titleCell.onclick = function () {
+            document.getElementById("summaryTitle").value = item.title;
+            document.getElementById("summaryText").value = item.text;
+            editingIndex = index;
+        };
+
+        // SUMMARY CELL
+        let textCell = document.createElement("td");
+        textCell.innerText = item.text;
+
+        // ACTION CELL
+        let actionCell = document.createElement("td");
+
+        let delBtn = document.createElement("button");
+        delBtn.innerText = "Delete";
+        delBtn.className = "delete-btn";
+
+        delBtn.onclick = function () {
+            let summaries = getSummaries();
+            summaries.splice(index, 1);
+            localStorage.setItem("summaries", JSON.stringify(summaries));
+            editingIndex = null;
+            loadSummaries();
+        };
+
+        actionCell.appendChild(delBtn);
+
+        row.appendChild(titleCell);
+        row.appendChild(textCell);
+        row.appendChild(actionCell);
+
+        tableBody.appendChild(row);
+    });
+}
+
+window.onload = loadSummaries;
+</script>
+</script>
+</body>
+</html>

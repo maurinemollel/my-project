@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geography Quiz</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Card */
+.quiz-card {
+    background: white;
+    padding: 25px;
+    width: 400px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+/* Header */
+.quiz-header {
+    margin-bottom: 15px;
+}
+
+.quiz-header h2 {
+    margin: 0;
+}
+
+.progress {
+    font-size: 14px;
+    color: gray;
+}
+
+/* Question */
+#question {
+    font-size: 18px;
+    margin: 20px 0;
+}
+
+/* Answers */
+.answer-btn {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.answer-btn:hover {
+    background: #f1f1f1;
+}
+
+.selected {
+    background: #007bff;
+    color: white;
+    border: none;
+}
+
+/* Buttons */
+.controls {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.next-btn {
+    background: #28a745;
+    color: white;
+}
+
+.end-btn {
+    background: #dc3545;
+    color: white;
+}
+
+/* Result */
+#result {
+    text-align: center;
+    font-size: 20px;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="quiz-card">
+
+    <div class="quiz-header">
+        <h2>⚡ Geography Quiz</h2>
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <div id="quiz-container">
+        <p id="question"></p>
+        <div id="answers"></div>
+    </div>
+
+    <div class="controls">
+        <button class="next-btn" onclick="nextQuestion()">Next</button>
+        <button class="end-btn" onclick="endQuiz()">End Quiz</button>
+    </div>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+// ================= SUBJECTQUESTIONS =================
+const quizData = [
+  {question:"What is geography?", options:["Study of earth and its features","Study of animals","Study of numbers","Study of computers"], correct:0},
+  {question:"The largest continent is?", options:["Africa","Asia","Europe","Australia"], correct:1},
+  {question:"The largest ocean is?", options:["Atlantic","Indian","Pacific","Arctic"], correct:2},
+  {question:"Lines of latitude are also called?", options:["Meridians","Parallels","Grids","Zones"], correct:1},
+  {question:"0° latitude is called?", options:["Equator","Prime Meridian","Tropic of Cancer","Arctic Circle"], correct:0},
+  {question:"0° longitude is called?", options:["Equator","Prime Meridian","Tropic","Pole"], correct:1},
+  {question:"The highest mountain in the world is?", options:["Kilimanjaro","Everest","Elbrus","Kenya"], correct:1},
+  {question:"The longest river in the world is?", options:["Amazon","Nile","Congo","Yangtze"], correct:1},
+  {question:"Weather is?", options:["Daily condition of atmosphere","Climate over years","Wind only","Rain only"], correct:0},
+  {question:"Climate is?", options:["Daily weather","Average weather over long time","Rainfall only","Wind only"], correct:1},
+
+  {question:"Wind is caused by?", options:["Temperature differences","Rain","Sunlight","Clouds"], correct:0},
+  {question:"Rain is measured using?", options:["Thermometer","Barometer","Rain gauge","Anemometer"], correct:2},
+  {question:"Temperature is measured using?", options:["Barometer","Thermometer","Rain gauge","Compass"], correct:1},
+  {question:"Pressure is measured using?", options:["Thermometer","Barometer","Speedometer","Altimeter"], correct:1},
+  {question:"A map is?", options:["Drawing of earth surface","Photo of space","Book","Tool"], correct:0},
+  {question:"Scale on a map shows?", options:["Distance","Height","Time","Temperature"], correct:0},
+  {question:"Equator divides earth into?", options:["North and South","East and West","Top and bottom","Left and right"], correct:0},
+  {question:"Longitude lines run from?", options:["East to West","North to South","Circles","Random"], correct:1},
+  {question:"Latitude lines run from?", options:["North to South","East to West","Poles only","Diagonal"], correct:1},
+  {question:"The Tropic of Cancer is at?", options:["23.5°N","23.5°S","0°","66.5°N"], correct:0},
+
+  {question:"The Tropic of Capricorn is at?", options:["23.5°S","23.5°N","0°","66.5°S"], correct:0},
+  {question:"The Arctic Circle is at?", options:["66.5°N","23.5°N","0°","90°S"], correct:0},
+  {question:"The Antarctic Circle is at?", options:["66.5°S","23.5°S","0°","90°N"], correct:0},
+  {question:"A desert is?", options:["Very dry land","Very wet land","Forest","Mountain"], correct:0},
+  {question:"Largest desert in the world is?", options:["Sahara","Gobi","Kalahari","Arabian"], correct:0},
+  {question:"Forest is mainly made of?", options:["Trees","Rocks","Water","Sand"], correct:0},
+  {question:"Population means?", options:["Number of people","Animals only","Plants only","Buildings"], correct:0},
+  {question:"Urban area means?", options:["Town/city","Village","Forest","Desert"], correct:0},
+  {question:"Rural area means?", options:["Countryside","City","Capital","Island"], correct:0},
+  {question:"Map symbols represent?", options:["Real features","Numbers","Letters","Colours only"], correct:0}
+];
+
+// ================= VARIABLES =================
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+// ================= LOAD =================
+function loadQuestion() {
+    answered = false;
+
+    let q = quizData[currentQuestion];
+
+    document.getElementById("question").innerText = q.question;
+    document.getElementById("progress").innerText =
+        `Question ${currentQuestion + 1} of ${quizData.length}`;
+
+    let answersHTML = "";
+
+    q.options.forEach((option, index) => {
+        answersHTML += `
+        <button class="answer-btn" onclick="selectAnswer(this, ${index})">
+            ${option}
+        </button>`;
+    });
+
+    document.getElementById("answers").innerHTML = answersHTML;
+}
+
+// ================= SELECT =================
+function selectAnswer(button, index) {
+    if (answered) return;
+    answered = true;
+
+    let correctIndex = quizData[currentQuestion].correct;
+
+    let buttons = document.querySelectorAll(".answer-btn");
+
+    buttons.forEach((btn, i) => {
+        btn.disabled = true;
+
+        if (i === correctIndex) {
+            btn.style.background = "#28a745";
+            btn.style.color = "white";
+        }
+
+        if (i === index && i !== correctIndex) {
+            btn.style.background = "#dc3545";
+            btn.style.color = "white";
+        }
+    });
+
+    if (index === correctIndex) {
+        score++;
+    }
+}
+
+// ================= NEXT =================
+function nextQuestion() {
+    if (currentQuestion < quizData.length - 1) {
+        currentQuestion++;
+        loadQuestion();
+    } else {
+        endQuiz();
+    }
+}
+
+// ================= END =================
+function endQuiz() {
+    let total = quizData.length;
+    let percentage = ((score / total) * 100).toFixed(1);
+
+    document.getElementById("quiz-container").innerHTML = "";
+    document.querySelector(".controls").style.display = "none";
+
+    document.getElementById("result").innerHTML =
+        `🎉 Score: ${score}/${total}<br>(${percentage}%)`;
+}
+
+// ================= START =================
+loadQuestion();
+
+</script>
+
+</body>
+</html>

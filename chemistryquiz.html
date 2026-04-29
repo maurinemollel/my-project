@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> Chemistry Quiz</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Card */
+.quiz-card {
+    background: white;
+    padding: 25px;
+    width: 400px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+/* Header */
+.quiz-header {
+    margin-bottom: 15px;
+}
+
+.quiz-header h2 {
+    margin: 0;
+}
+
+.progress {
+    font-size: 14px;
+    color: gray;
+}
+
+/* Question */
+#question {
+    font-size: 18px;
+    margin: 20px 0;
+}
+
+/* Answers */
+.answer-btn {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.answer-btn:hover {
+    background: #f1f1f1;
+}
+
+.selected {
+    background: #007bff;
+    color: white;
+    border: none;
+}
+
+/* Buttons */
+.controls {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.next-btn {
+    background: #28a745;
+    color: white;
+}
+
+.end-btn {
+    background: #dc3545;
+    color: white;
+}
+
+/* Result */
+#result {
+    text-align: center;
+    font-size: 20px;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="quiz-card">
+
+    <div class="quiz-header">
+        <h2>⚡ Chemistry Quiz</h2>
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <div id="quiz-container">
+        <p id="question"></p>
+        <div id="answers"></div>
+    </div>
+
+    <div class="controls">
+        <button class="next-btn" onclick="nextQuestion()">Next</button>
+        <button class="end-btn" onclick="endQuiz()">End Quiz</button>
+    </div>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+// ================= SUBJECT QUESTIONS =================
+const quizData = [
+  {question:"Symbol for water?", options:["H2O","CO2","O2"], correct:0},
+  {question:"Atomic number of Oxygen?", options:["6","8","10"], correct:1},
+  {question:"pH of neutral solution?", options:["7","0","14"], correct:0},
+  {question:"Gas used in respiration?", options:["Oxygen","Carbon dioxide","Nitrogen"], correct:0},
+  {question:"Element with symbol Na?", options:["Sodium","Nitrogen","Nickel"], correct:0},
+  {question:"Formula of methane?", options:["CH4","C2H6","CO2"], correct:0},
+  {question:"Acid in lemon?", options:["Citric acid","Sulfuric acid","Hydrochloric acid"], correct:0},
+  {question:"Metal liquid at room temp?", options:["Mercury","Iron","Aluminium"], correct:0},
+  {question:"Noble gases are in group?", options:["18","1","7"], correct:0},
+  {question:"Chemical symbol for gold?", options:["Au","Ag","Pb"], correct:0},
+  {question:"Element with atomic number 1?", options:["Hydrogen","Helium","Lithium"], correct:0},
+  {question:"Formula of ammonia?", options:["NH3","NO2","N2"], correct:0},
+  {question:"Acid in stomach?", options:["HCl","H2SO4","HNO3"], correct:0},
+  {question:"Gas used in balloons?", options:["Helium","Hydrogen","Oxygen"], correct:0},
+  {question:"Process of rusting involves?", options:["Iron + Oxygen + Water","Copper + Oxygen","Aluminium + Water"], correct:0},
+  {question:"Formula of glucose?", options:["C6H12O6","C2H5OH","CH3COOH"], correct:0},
+  {question:"Element symbol K?", options:["Potassium","Calcium","Krypton"], correct:0},
+  {question:"Formula of sulfuric acid?", options:["H2SO4","HNO3","HCl"], correct:0},
+  {question:"Gas causing global warming?", options:["CO2","O2","N2"], correct:0},
+  {question:"Element with symbol Fe?", options:["Iron","Fluorine","Lead"], correct:0}
+];
+
+// ================= VARIABLES =================
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+// ================= LOAD =================
+function loadQuestion() {
+    answered = false;
+
+    let q = quizData[currentQuestion];
+
+    document.getElementById("question").innerText = q.question;
+    document.getElementById("progress").innerText =
+        `Question ${currentQuestion + 1} of ${quizData.length}`;
+
+    let answersHTML = "";
+
+    q.options.forEach((option, index) => {
+        answersHTML += `
+        <button class="answer-btn" onclick="selectAnswer(this, ${index})">
+            ${option}
+        </button>`;
+    });
+
+    document.getElementById("answers").innerHTML = answersHTML;
+}
+
+// ================= SELECT =================
+function selectAnswer(button, index) {
+    if (answered) return;
+    answered = true;
+
+    let correctIndex = quizData[currentQuestion].correct;
+
+    let buttons = document.querySelectorAll(".answer-btn");
+
+    buttons.forEach((btn, i) => {
+        btn.disabled = true;
+
+        if (i === correctIndex) {
+            btn.style.background = "#28a745";
+            btn.style.color = "white";
+        }
+
+        if (i === index && i !== correctIndex) {
+            btn.style.background = "#dc3545";
+            btn.style.color = "white";
+        }
+    });
+
+    if (index === correctIndex) {
+        score++;
+    }
+}
+
+// ================= NEXT =================
+function nextQuestion() {
+    if (currentQuestion < quizData.length - 1) {
+        currentQuestion++;
+        loadQuestion();
+    } else {
+        endQuiz();
+    }
+}
+
+// ================= END =================
+function endQuiz() {
+    let total = quizData.length;
+    let percentage = ((score / total) * 100).toFixed(1);
+
+    document.getElementById("quiz-container").innerHTML = "";
+    document.querySelector(".controls").style.display = "none";
+
+    document.getElementById("result").innerHTML =
+        `🎉 Score: ${score}/${total}<br>(${percentage}%)`;
+}
+
+// ================= START =================
+loadQuestion();
+
+</script>
+
+</body>
+</html>

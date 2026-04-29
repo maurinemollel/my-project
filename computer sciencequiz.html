@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Computer Science Quiz</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Card */
+.quiz-card {
+    background: white;
+    padding: 25px;
+    width: 400px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+/* Header */
+.quiz-header {
+    margin-bottom: 15px;
+}
+.quiz-header h2 {
+    margin: 0;
+}
+
+.progress {
+    font-size: 14px;
+    color: gray;
+}
+
+/* Question */
+#question {
+    font-size: 18px;
+    margin: 20px 0;
+}
+
+/* Answers */
+.answer-btn {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.answer-btn:hover {
+    background: #f1f1f1;
+}
+
+.selected {
+    background: #007bff;
+    color: white;
+    border: none;
+}
+
+/* Buttons */
+.controls {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.next-btn {
+    background: #28a745;
+    color: white;
+}
+
+.end-btn {
+    background: #dc3545;
+    color: white;
+}
+
+/* Result */
+#result {
+    text-align: center;
+    font-size: 20px;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="quiz-card">
+
+    <div class="quiz-header">
+        <h2>⚡ Computer Science Quiz</h2>
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <div id="quiz-container">
+        <p id="question"></p>
+        <div id="answers"></div>
+    </div>
+
+    <div class="controls">
+        <button class="next-btn" onclick="nextQuestion()">Next</button>
+        <button class="end-btn" onclick="endQuiz()">End Quiz</button>
+    </div>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+// ================= SUBJECT QUESTIONS =================
+const quizData = [
+  {question:"What does CPU stand for?", options:["Central Processing Unit","Computer Personal Unit","Central Program Unit","Control Processing Unit"], correct:0},
+  {question:"Which part of the computer is considered the brain?", options:["RAM","CPU","Hard disk","Monitor"], correct:1},
+  {question:"Which device is used for input?", options:["Monitor","Printer","Keyboard","Speaker"], correct:2},
+  {question:"Which device is used for output?", options:["Mouse","Keyboard","Monitor","Scanner"], correct:2},
+  {question:"What is software?", options:["Physical parts","Programs and instructions","Wires","Devices"], correct:1},
+  {question:"What is hardware?", options:["Programs","Physical components","Data","Instructions"], correct:1},
+  {question:"Which is an example of an operating system?", options:["MS Word","Windows","Excel","PowerPoint"], correct:1},
+  {question:"RAM is?", options:["Permanent memory","Temporary memory","External memory","Cache"], correct:1},
+  {question:"ROM is?", options:["Temporary memory","Permanent memory","Cache","External"], correct:1},
+  {question:"Which storage is secondary?", options:["RAM","ROM","Hard disk","Cache"], correct:2},
+
+  {question:"What does ICT stand for?", options:["Information Communication Technology","Internet Computer Tech","Internal Communication Tool","Integrated Computer Tech"], correct:0},
+  {question:"Which is a programming language?", options:["HTML","Python","CPU","RAM"], correct:1},
+  {question:"Which language is used for web pages?", options:["Python","HTML","C++","Java"], correct:1},
+  {question:"What is the internet?", options:["Hardware","Network of networks","Software","Computer"], correct:1},
+  {question:"Which device connects computers to internet?", options:["Router","Monitor","Keyboard","Printer"], correct:0},
+  {question:"Email is used to?", options:["Print","Communicate","Calculate","Store"], correct:1},
+  {question:"WWW stands for?", options:["World Wide Web","Wide Web World","Web World Wide","World Web Wide"], correct:0},
+  {question:"Which is a search engine?", options:["Google","Windows","Excel","CPU"], correct:0},
+  {question:"Which is an example of browser?", options:["Chrome","CPU","RAM","Keyboard"], correct:0},
+  {question:"URL stands for?", options:["Uniform Resource Locator","Universal Resource Link","Unique Resource Locator","Uniform Record Link"], correct:0},
+
+  {question:"What is data?", options:["Processed info","Raw facts","Programs","Devices"], correct:1},
+  {question:"What is information?", options:["Raw data","Processed data","Hardware","Software"], correct:1},
+  {question:"What is a file?", options:["Collection of data","Device","Program","Folder"], correct:0},
+  {question:"What is a folder?", options:["File","Collection of files","Program","Disk"], correct:1},
+  {question:"What does save do?", options:["Delete file","Store file","Print file","Close file"], correct:1},
+  {question:"What is delete?", options:["Store data","Remove data","Print data","Open data"], correct:1},
+  {question:"Which key deletes text?", options:["Ctrl","Delete","Shift","Alt"], correct:1},
+  {question:"Ctrl + C means?", options:["Copy","Cut","Close","Create"], correct:0},
+  {question:"Ctrl + V means?", options:["Paste","Copy","Delete","Save"], correct:0},
+  {question:"Ctrl + X means?", options:["Copy","Cut","Paste","Save"], correct:1},
+
+  {question:"What is a virus?", options:["Program that harms computer","Hardware","Device","Software tool"], correct:0},
+  {question:"Antivirus is used to?", options:["Destroy computer","Protect computer","Slow computer","Format disk"], correct:1},
+  {question:"Firewall is?", options:["Security system","Hardware","Virus","Program"], correct:0},
+  {question:"Backup means?", options:["Delete data","Copy data for safety","Move data","Edit data"], correct:1},
+  {question:"Password is used for?", options:["Security","Speed","Storage","Printing"], correct:0},
+  {question:"Hacker is?", options:["Security expert","Person who breaks into systems","User","Teacher"], correct:1},
+  {question:"Phishing is?", options:["Fishing","Online scam","Game","Software"], correct:1},
+  {question:"Spam is?", options:["Useful mail","Junk mail","Program","Hardware"], correct:1},
+  {question:"Encryption is?", options:["Locking data","Deleting data","Copying data","Moving data"], correct:0},
+  {question:"Decryption is?", options:["Unlocking data","Deleting data","Saving data","Moving data"], correct:0},
+
+  {question:"LAN stands for?", options:["Local Area Network","Large Area Network","Long Area Network","Low Area Network"], correct:0},
+  {question:"WAN stands for?", options:["Wide Area Network","Wireless Area Network","World Area Network","Web Area Network"], correct:0},
+  {question:"Network is?", options:["Single computer","Connected computers","Software","Hardware"], correct:1},
+  {question:"Topology means?", options:["Network shape","Computer type","Software","Device"], correct:0},
+  {question:"Which is a network device?", options:["Router","Keyboard","Mouse","Monitor"], correct:0},
+  {question:"IP address is?", options:["Unique address","Password","File","Program"], correct:0},
+  {question:"Server is?", options:["Computer providing services","User","Device","Software"], correct:0},
+  {question:"Client is?", options:["User computer","Server","Program","Device"], correct:0},
+  {question:"Cloud computing means?", options:["Internet storage","Rain","Weather","Device"], correct:0},
+  {question:"Download means?", options:["Receive data","Send data","Delete data","Print data"], correct:0}
+];
+
+
+
+// ================= VARIABLES =================
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+// ================= LOAD =================
+function loadQuestion() {
+    answered = false;
+
+    let q = quizData[currentQuestion];
+
+    document.getElementById("question").innerText = q.question;
+    document.getElementById("progress").innerText =
+        `Question ${currentQuestion + 1} of ${quizData.length}`;
+
+    let answersHTML = "";
+
+    q.options.forEach((option, index) => {
+        answersHTML += `
+        <button class="answer-btn" onclick="selectAnswer(this, ${index})">
+            ${option}
+        </button>`;
+    });
+
+    document.getElementById("answers").innerHTML = answersHTML;
+}
+
+// ================= SELECT =================
+function selectAnswer(button, index) {
+    if (answered) return;
+    answered = true;
+
+    let correctIndex = quizData[currentQuestion].correct;
+
+    let buttons = document.querySelectorAll(".answer-btn");
+
+    buttons.forEach((btn, i) => {
+        btn.disabled = true;
+
+        if (i === correctIndex) {
+            btn.style.background = "#28a745";
+            btn.style.color = "white";
+        }
+
+        if (i === index && i !== correctIndex) {
+            btn.style.background = "#dc3545";
+            btn.style.color = "white";
+        }
+    });
+
+    if (index === correctIndex) {
+        score++;
+    }
+}
+
+// ================= NEXT =================
+function nextQuestion() {
+    if (currentQuestion < quizData.length - 1) {
+        currentQuestion++;
+        loadQuestion();
+    } else {
+        endQuiz();
+    }
+}
+
+// ================= END =================
+function endQuiz() {
+    let total = quizData.length;
+    let percentage = ((score / total) * 100).toFixed(1);
+
+    document.getElementById("quiz-container").innerHTML = "";
+    document.querySelector(".controls").style.display = "none";
+
+    document.getElementById("result").innerHTML =
+        `🎉 Score: ${score}/${total}<br>(${percentage}%)`;
+}
+
+// ================= START =================
+loadQuestion();
+
+</script>
+
+</body>
+</html>

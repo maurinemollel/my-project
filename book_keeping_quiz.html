@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book-Keeping Quiz</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Card */
+.quiz-card {
+    background: white;
+    padding: 25px;
+    width: 400px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+/* Header */
+.quiz-header {
+    margin-bottom: 15px;
+}
+
+.quiz-header h2 {
+    margin: 0;
+}
+
+.progress {
+    font-size: 14px;
+    color: gray;
+}
+
+/* Question */
+#question {
+    font-size: 18px;
+    margin: 20px 0;
+}
+
+/* Answers */
+.answer-btn {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.answer-btn:hover {
+    background: #f1f1f1;
+}
+
+.selected {
+    background: #007bff;
+    color: white;
+    border: none;
+}
+
+/* Buttons */
+.controls {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.next-btn {
+    background: #28a745;
+    color: white;
+}
+
+.end-btn {
+    background: #dc3545;
+    color: white;
+}
+
+/* Result */
+#result {
+    text-align: center;
+    font-size: 20px;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="quiz-card">
+
+    <div class="quiz-header">
+        <h2>⚡ Book-Keeping Quiz</h2>
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <div id="quiz-container">
+        <p id="question"></p>
+        <div id="answers"></div>
+    </div>
+
+    <div class="controls">
+        <button class="next-btn" onclick="nextQuestion()">Next</button>
+        <button class="end-btn" onclick="endQuiz()">End Quiz</button>
+    </div>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+// ================= SUBJECTQUESTIONS =================
+const quizData = [
+  {
+    question: "What is book-keeping?",
+    options: [
+      "Recording financial transactions",
+      "Selling goods",
+      "Producing goods",
+      "Advertising products"
+    ],
+    correct: 0
+  },
+  {
+    question: "Which document is used to record daily transactions?",
+    options: [
+      "Ledger",
+      "Journal",
+      "Balance sheet",
+      "Invoice"
+    ],
+    correct: 1
+  },
+  {
+    question: "A debit entry is made on the:",
+    options: [
+      "Left side of an account",
+      "Right side of an account",
+      "Top of account",
+      "Bottom of account"
+    ],
+    correct: 0
+  },
+  {
+    question: "A credit entry is made on the:",
+    options: [
+      "Left side",
+      "Right side",
+      "Middle",
+      "Outside"
+    ],
+    correct: 1
+  },
+  {
+    question: "What is a ledger?",
+    options: [
+      "Book of original entry",
+      "Book of final accounts",
+      "Book of accounts",
+      "Cash book only"
+    ],
+    correct: 2
+  },
+  {
+    question: "Which of the following is an asset?",
+    options: [
+      "Capital",
+      "Cash",
+      "Loan",
+      "Expense"
+    ],
+    correct: 1
+  },
+  {
+    question: "Capital refers to:",
+    options: [
+      "Money owed",
+      "Owner’s investment",
+      "Expenses",
+      "Profit only"
+    ],
+    correct: 1
+  },
+  {
+    question: "Which book records cash transactions?",
+    options: [
+      "Cash book",
+      "Journal",
+      "Ledger",
+      "Trial balance"
+    ],
+    correct: 0
+  },
+  {
+    question: "Liabilities are:",
+    options: [
+      "What the business owns",
+      "What the business owes",
+      "Income earned",
+      "Capital invested"
+    ],
+    correct: 1
+  },
+  {
+    question: "Which statement shows financial position?",
+    options: [
+      "Income statement",
+      "Balance sheet",
+      "Cash book",
+      "Journal"
+    ],
+    correct: 1
+  },
+  {
+    question: "A trial balance is prepared to:",
+    options: [
+      "Check arithmetic accuracy",
+      "Record sales",
+      "Record purchases",
+      "Calculate profit only"
+    ],
+    correct: 0
+  },
+  {
+    question: "Double entry system means:",
+    options: [
+      "Every transaction affects two accounts",
+      "Only one account is affected",
+      "No records are kept",
+      "Only cash is recorded"
+    ],
+    correct: 0
+  },
+  {
+    question: "Income is:",
+    options: [
+      "Money spent",
+      "Money received",
+      "Money borrowed",
+      "Loss incurred"
+    ],
+    correct: 1
+  },
+  {
+    question: "Expenses are:",
+    options: [
+      "Money received",
+      "Money spent to run business",
+      "Capital invested",
+      "Loans received"
+    ],
+    correct: 1
+  },
+  {
+    question: "Which account increases with credit?",
+    options: [
+      "Asset",
+      "Expense",
+      "Liability",
+      "Drawing"
+    ],
+    correct: 2
+  },
+  {
+    question: "Which account decreases with debit?",
+    options: [
+      "Asset",
+      "Liability",
+      "Income",
+      "Capital"
+    ],
+    correct: 1
+  },
+  {
+    question: "Posting means:",
+    options: [
+      "Recording in journal",
+      "Transferring to ledger",
+      "Calculating profit",
+      "Balancing cash"
+    ],
+    correct: 1
+  },
+  {
+    question: "The accounting equation is:",
+    options: [
+      "Assets = Liabilities + Capital",
+      "Assets = Expenses + Income",
+      "Capital = Assets - Expenses",
+      "Liabilities = Assets + Income"
+    ],
+    correct: 0
+  },
+  {
+    question: "A journal is also called:",
+    options: [
+      "Book of final entry",
+      "Book of original entry",
+      "Cash book",
+      "Ledger"
+    ],
+    correct: 1
+  },
+  {
+    question: "Which is NOT a liability?",
+    options: [
+      "Loan",
+      "Creditors",
+      "Capital",
+      "Bank overdraft"
+    ],
+    correct: 2
+  },
+  {
+    question: "Assets are classified into:",
+    options: [
+      "Fixed and current",
+      "Income and expense",
+      "Debit and credit",
+      "Profit and loss"
+    ],
+    correct: 0
+  },
+  {
+    question: "Depreciation means:",
+    options: [
+      "Increase in value",
+      "Decrease in value",
+      "Profit increase",
+      "Cash increase"
+    ],
+    correct: 1
+  },
+  {
+    question: "Which is a current asset?",
+    options: [
+      "Building",
+      "Land",
+      "Cash",
+      "Machinery"
+    ],
+    correct: 2
+  },
+  {
+    question: "Which is a fixed asset?",
+    options: [
+      "Cash",
+      "Stock",
+      "Building",
+      "Debtors"
+    ],
+    correct: 2
+  },
+  {
+    question: "Creditors are:",
+    options: [
+      "People who owe the business",
+      "People the business owes",
+      "Owners",
+      "Employees"
+    ],
+    correct: 1
+  },
+  {
+    question: "Debtors are:",
+    options: [
+      "People who owe the business money",
+      "People the business owes money",
+      "Bank loans",
+      "Capital"
+    ],
+    correct: 0
+  },
+  {
+    question: "Which is recorded first?",
+    options: [
+      "Ledger",
+      "Journal",
+      "Balance sheet",
+      "Trial balance"
+    ],
+    correct: 1
+  },
+  {
+    question: "Profit is calculated as:",
+    options: [
+      "Income - Expenses",
+      "Assets - Liabilities",
+      "Capital - Income",
+      "Expenses - Income"
+    ],
+    correct: 0
+  },
+  {
+    question: "Loss occurs when:",
+    options: [
+      "Income > Expenses",
+      "Expenses > Income",
+      "Assets increase",
+      "Capital increases"
+    ],
+    correct: 1
+  },
+  {
+    question: "Book-keeping is part of:",
+    options: [
+      "Engineering",
+      "Accounting",
+      "Marketing",
+      "Economics only"
+    ],
+    correct: 1
+  }
+];
+
+
+// ================= VARIABLES =================
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+// ================= LOAD =================
+function loadQuestion() {
+    answered = false;
+
+    let q = quizData[currentQuestion];
+
+    document.getElementById("question").innerText = q.question;
+    document.getElementById("progress").innerText =
+        `Question ${currentQuestion + 1} of ${quizData.length}`;
+
+    let answersHTML = "";
+
+    q.options.forEach((option, index) => {
+        answersHTML += `
+        <button class="answer-btn" onclick="selectAnswer(this, ${index})">
+            ${option}
+        </button>`;
+    });
+
+    document.getElementById("answers").innerHTML = answersHTML;
+}
+
+// ================= SELECT =================
+function selectAnswer(button, index) {
+    if (answered) return;
+    answered = true;
+
+    let correctIndex = quizData[currentQuestion].correct;
+
+    let buttons = document.querySelectorAll(".answer-btn");
+
+    buttons.forEach((btn, i) => {
+        btn.disabled = true;
+
+        if (i === correctIndex) {
+            btn.style.background = "#28a745";
+            btn.style.color = "white";
+        }
+
+        if (i === index && i !== correctIndex) {
+            btn.style.background = "#dc3545";
+            btn.style.color = "white";
+        }
+    });
+
+    if (index === correctIndex) {
+        score++;
+    }
+}
+
+// ================= NEXT =================
+function nextQuestion() {
+    if (currentQuestion < quizData.length - 1) {
+        currentQuestion++;
+        loadQuestion();
+    } else {
+        endQuiz();
+    }
+}
+
+// ================= END =================
+function endQuiz() {
+    let total = quizData.length;
+    let percentage = ((score / total) * 100).toFixed(1);
+
+    document.getElementById("quiz-container").innerHTML = "";
+    document.querySelector(".controls").style.display = "none";
+
+    document.getElementById("result").innerHTML =
+        `🎉 Score: ${score}/${total}<br>(${percentage}%)`;
+}
+
+// ================= START =================
+loadQuestion();
+
+</script>
+
+</body>
+</html>

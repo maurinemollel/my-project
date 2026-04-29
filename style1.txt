@@ -1,0 +1,414 @@
+/* ================================================================
+   STUDYMATE GLOBAL STYLESHEET (CLEAN VERSION)
+================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Playfair+Display:wght@700;900&display=swap');
+
+/* ── ROOT VARIABLES (ONLY ONCE) ── */
+:root {
+  --navy: #0d1b3e;
+  --navy-mid: #162654;
+  --navy-light: #1e3370;
+
+  --yellow: #FFD600;
+  --yellow-pale: #FFF8D0;
+
+  --red: #e02020;
+  --red-dark: #b01818;
+
+  --white: #ffffff;
+  --off-white: #f4f6fb;
+
+  --card-bg: rgba(255,255,255,0.08);
+  --card-border: rgba(255,255,255,0.14);
+
+  --text-main: #ffffff;
+  --text-muted: rgba(255,255,255,0.65);
+  --text-hint: rgba(255,255,255,0.35);
+
+  --font: 'Nunito', Arial, sans-serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
+
+  --radius: 12px;
+  --radius-sm: 8px;
+
+  --card-shadow: 0 8px 32px rgba(13,27,62,0.13);
+}
+
+/* ── RESET ── */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  min-height: 100%;
+  font-family: var(--font);
+  background: var(--navy);
+  color: var(--text-main);
+  line-height: 1.6;
+}
+
+/* ── BACKGROUND EFFECT ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 10% 20%, rgba(224,32,32,0.10), transparent 60%),
+    radial-gradient(circle at 90% 80%, rgba(255,214,0,0.08), transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+body > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── NAVBAR (ONLY ONE VERSION) ── */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  background: var(--navy-mid);
+  border-bottom: 3px solid var(--yellow);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 16px;
+}
+
+.navbar a {
+  text-decoration: none;
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 7px 16px;
+  border-radius: 30px;
+  transition: 0.2s;
+}
+
+.navbar a:hover {
+  background: var(--yellow);
+  color: var(--navy);
+}
+
+/* ── PAGE HEADER ── */
+.page-header {
+  padding: 32px 24px 0;
+  max-width: 900px;
+  margin: auto;
+}
+
+.page-header p {
+  color: var(--text-muted);
+}
+
+/* ── PAGE WRAPPER ── */
+.page-content {
+  max-width: 900px;
+  margin: auto;
+  padding: 36px 24px 60px;
+}
+
+/* ── HEADINGS ── */
+h1 {
+  font-family: var(--font-serif);
+  color: var(--yellow);
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+}
+
+h2 {
+  font-weight: 800;
+}
+
+p {
+  color: var(--text-muted);
+}
+
+/* ── SUBJECT GRID ── */
+.subjects, .levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 14px;
+}
+
+.subjects button, .levels button {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  padding: 18px;
+  border-radius: var(--radius);
+  color: var(--white);
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.subjects button:hover, .levels button:hover {
+  background: rgba(255,214,0,0.14);
+  border-color: var(--yellow);
+  transform: translateY(-3px);
+}
+
+/* ── CARD ── */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+/* ── BUTTONS ── */
+button {
+  font-family: var(--font);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.update-btn, .open-btn, .save-btn {
+  background: var(--red);
+  color: white;
+  border: none;
+  border-radius: 30px;
+  padding: 10px 26px;
+}
+
+.update-btn:hover, .open-btn:hover, .save-btn:hover {
+  background: var(--red-dark);
+}
+
+/* ── QUIZ UI (CLEAN) ── */
+.quiz-card {
+  background: var(--off-white);
+  color: #1a1a2e;
+  max-width: 450px;
+  margin: 40px auto;
+  padding: 25px;
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
+}
+
+#question {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 20px 0;
+}
+
+.answer-btn {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border-radius: 10px;
+  border: 2px solid #ddd;
+  background: white;
+  cursor: pointer;
+  transition: 0.2s;
+  font-weight: 600;
+}
+
+.answer-btn:hover {
+  border-color: var(--yellow);
+  transform: scale(1.02);
+}
+
+.controls button {
+  padding: 10px 18px;
+  border-radius: 30px;
+  border: none;
+  font-weight: 700;
+}
+
+.next-btn {
+  background: var(--yellow);
+  color: var(--navy);
+}
+
+.end-btn {
+  background: var(--red);
+  color: white;
+}
+
+/* ── FOOTER ── */
+.footer {
+  text-align: center;
+  padding: 20px;
+  color: var(--text-hint);
+  font-size: 12px;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 600px) {
+  .subjects, .levels {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .quiz-card {
+    width: 90%;
+  }
+}
+
+.homepage-hero {
+  min-height: calc(100vh - 70px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 24px 80px;
+}
+
+.hero-title {
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  font-weight: 900;
+  text-align: center;
+  line-height: 1.1;
+}
+
+.hero-sub {
+  font-size: 1.2rem;
+  max-width: 600px;
+  text-align: center;
+  color: rgba(255,255,255,0.75);
+}
+
+.logo-wrap img {
+  width: 280px;
+  max-width: 80vw;
+  border-radius: 18px;
+  box-shadow: 0 12px 48px rgba(224,32,32,0.4),
+              0 0 0 6px rgba(255,214,0,0.25);
+}
+
+.hero,
+.homepage-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.logo-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+.sign-in-wrapper {
+  min-height: 80vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.box {
+  background: var(--card-bg);
+  border: 1.5px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 40px 36px;
+  width: 320px;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--card-shadow);
+  text-align: center;
+}
+
+.box h2 {
+  color: var(--yellow);
+  font-family: var(--font-serif);
+  margin-bottom: 10px;
+}
+
+/* INPUTS */
+.box input {
+  width: 100%;
+  padding: 12px 14px;
+  margin: 10px 0;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--card-border);
+  background: rgba(255,255,255,0.08);
+  color: var(--white);
+  font-size: 14px;
+}
+
+.box input:focus {
+  outline: none;
+  border-color: var(--yellow);
+}
+
+/* SIGN IN BUTTON */
+.signin-btn {
+  width: 100%;
+  padding: 12px;
+  margin-top: 14px;
+  background: var(--red);
+  color: white;
+  border: none;
+  border-radius: 30px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.signin-btn:hover {
+  background: var(--red-dark);
+  transform: translateY(-2px);
+}
+
+/* MESSAGE */
+#message {
+  margin-top: 10px;
+  color: var(--yellow);
+  font-weight: 700;
+}
+.navbar a.nav-signin-btn {
+  background: var(--yellow);
+  color: var(--navy);
+  font-weight: 900;
+  padding: 8px 18px;
+  border-radius: 30px;
+  border: 2px solid var(--yellow);
+
+  /* CRITICAL FIX */
+  width: auto !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.navbar a.nav-signin-btn:hover {
+  background: var(--white);
+  border-color: var(--white);
+  transform: translateY(-2px);
+}
+.box button.signin-btn {
+  width: 100%;
+  background: var(--red);
+  color: white;
+  border: none;
+  border-radius: 30px;
+  padding: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.box button.signin-btn:hover {
+  background: var(--red-dark);
+}
+
+.box button.signin-btn {
+  width: 100%;
+  background: var(--red);
+  color: white;
+  border: none;
+  border-radius: 30px;
+  padding: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.box button.signin-btn:hover {
+  background: var(--red-dark);
+}

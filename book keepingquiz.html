@@ -1,0 +1,79 @@
+<h2>Book Keeping Quiz</h2>
+<div class="quiz-container">
+  <p class="question" id="question"></p>
+  <div class="options" id="options"></div>
+  <button onclick="submitAnswer()">Submit</button>
+  <button id="nextBtn" onclick="nextQuestion()" style="display:none;">Next</button>
+  <p id="result"></p>
+</div>
+
+<script>
+const quiz = [
+  {question:"Debit means?", options:["Left side","Right side","Balance"], correct:0},
+  {question:"Credit means?", options:["Right side","Left side","Balance"], correct:0},
+  {question:"Cash book records?", options:["Cash transactions","Credit sales","Assets"], correct:0},
+  {question:"Ledger is?", options:["Book of accounts","Book of sales","Book of purchases"], correct:0},
+  {question:"Trial balance checks?", options:["Accuracy","Profit","Loss"], correct:0},
+  {question:"Balance sheet shows?", options:["Assets & Liabilities","Profit","Sales"], correct:0},
+  {question:"Journal records?", options:["Daily transactions","Monthly transactions","Yearly transactions"], correct:0},
+  {question:"Petty cash is?", options:["Small expenses","Large expenses","Assets"], correct:0},
+  {question:"Double entry means?", options:["Debit & Credit","Profit & Loss","Assets & Liabilities"], correct:0},
+  {question:"Depreciation is?", options:["Loss of value","Gain of value","Profit"], correct:0},
+  {question:"Asset is?", options:["Owned resource","Debt","Expense"], correct:0},
+  {question:"Liability is?", options:["Debt","Asset","Income"], correct:0},
+  {question:"Income is?", options:["Revenue","Expense","Asset"], correct:0},
+  {question:"Expense is?", options:["Cost","Revenue","Asset"], correct:0},
+  {question:"Capital is?", options:["Owner's investment","Loan","Expense"], correct:0},
+  {question:"Drawing is?", options:["Owner's withdrawal","Owner's investment","Profit"], correct:0},
+  {question:"Invoice is?", options:["Sales document","Purchase document","Receipt"], correct:0},
+  {question:"Receipt is?", options:["Proof of payment","Proof of sale","Proof of debt"], correct:0},
+  {question:"Stock is?", options:["Goods available","Goods sold","Goods purchased"], correct:0},
+  {question:"Trial balance prepared?", options:["End of period","Start of period","Middle of period"], correct:0}
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+function loadQuestion() {
+  let q = quiz[currentQuestion];
+  document.getElementById("question").innerText = q.question;
+  let optionsHTML = "";
+  q.options.forEach((opt, index) => {
+    optionsHTML += '<label><input type="radio" name="answer" value="' + index + '"> ' + opt + '</label><br>';
+  });
+  document.getElementById("options").innerHTML = optionsHTML;
+  document.getElementById("result").innerText = "";
+}
+
+function submitAnswer() {
+  let selected = document.querySelector('input[name="answer"]:checked');
+  if (!selected) { alert("Please select an answer!"); return; }
+  let answer = parseInt(selected.value);
+  if (answer === quiz[currentQuestion].correct) {
+    score++;
+    document.getElementById("result").innerText = "Correct!";
+    document.getElementById("result").style.color = "green";
+  } else {
+    document.getElementById("result").innerText = "Wrong! Correct answer: " + quiz[currentQuestion].options[quiz[currentQuestion].correct];
+    document.getElementById("result").style.color = "red";
+  }
+  document.getElementById("nextBtn").style.display = "inline-block";
+}
+
+function nextQuestion() {
+  currentQuestion++;
+  if (currentQuestion < quiz.length) {
+    loadQuestion();
+    document.getElementById("nextBtn").style.display = "none";
+  } else {
+    document.getElementById("question").innerText = "Quiz Finished!";
+    document.getElementById("options").innerHTML = "";
+    document.getElementById("result").innerText = "Your score: " + score + "/" + quiz.length;
+    document.getElementById("result").style.color = "black";
+    localStorage.setItem("BookKeeping_score", score);
+    document.getElementById("nextBtn").style.display = "none";
+  }
+}
+
+loadQuestion();
+</script>

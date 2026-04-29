@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Quiz</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+
+/* Card */
+.quiz-card {
+    background: white;
+    padding: 25px;
+    width: 400px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+/* Header */
+.quiz-header {
+    margin-bottom: 15px;
+}
+
+.quiz-header h2 {
+    margin: 0;
+}
+
+.progress {
+    font-size: 14px;
+    color: gray;
+}
+
+/* Question */
+#question {
+    font-size: 18px;
+    margin: 20px 0;
+}
+
+/* Answers */
+.answer-btn {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.answer-btn:hover {
+    background: #f1f1f1;
+}
+
+.selected {
+    background: #007bff;
+    color: white;
+    border: none;
+}
+
+/* Buttons */
+.controls {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.next-btn {
+    background: #28a745;
+    color: white;
+}
+
+.end-btn {
+    background: #dc3545;
+    color: white;
+}
+
+/* Result */
+#result {
+    text-align: center;
+    font-size: 20px;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="quiz-card">
+
+    <div class="quiz-header">
+        <h2>⚡ History Quiz</h2>
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <div id="quiz-container">
+        <p id="question"></p>
+        <div id="answers"></div>
+    </div>
+
+    <div class="controls">
+        <button class="next-btn" onclick="nextQuestion()">Next</button>
+        <button class="end-btn" onclick="endQuiz()">End Quiz</button>
+    </div>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+// ================= SUBJECTQUESTIONS =================
+const quizData = [
+  {question:"What is history?", options:["Study of past events","Study of future","Study of science","Study of animals"], correct:0},
+  {question:"Who is a historian?", options:["Scientist","Person who studies history","Teacher","Doctor"], correct:1},
+  {question:"Primary sources include?", options:["Books","Artifacts","Stories","Magazines"], correct:1},
+  {question:"Secondary sources include?", options:["Diaries","Textbooks","Coins","Tools"], correct:1},
+  {question:"Archaeology studies?", options:["Living people","Past through remains","Future","Animals"], correct:1},
+  {question:"Iron Age followed?", options:["Stone Age","Bronze Age","Modern Age","Industrial Age"], correct:1},
+  {question:"Stone Age tools were made of?", options:["Iron","Stone","Plastic","Wood"], correct:1},
+  {question:"Early man lived by?", options:["Farming","Hunting and gathering","Trading","Fishing only"], correct:1},
+  {question:"Agriculture started in?", options:["Stone Age","Industrial Age","Modern Age","Iron Age"], correct:0},
+  {question:"Domestication means?", options:["Hunting animals","Keeping animals","Eating animals","Selling animals"], correct:1},
+
+  {question:"Trade involves?", options:["Buying and selling","Farming","Fishing","Hunting"], correct:0},
+  {question:"Barter trade means?", options:["Money exchange","Goods for goods","Selling only","Buying only"], correct:1},
+  {question:"Currency is?", options:["Goods","Money","Tools","Food"], correct:1},
+  {question:"Colonialism is?", options:["Self rule","Foreign rule","Trading","Farming"], correct:1},
+  {question:"Africa was colonized by?", options:["Africans","Europeans","Asians","Americans"], correct:1},
+  {question:"Berlin Conference took place in?", options:["1884-1885","1900","1800","1950"], correct:0},
+  {question:"Colonial powers included?", options:["Germany","Britain","France","All"], correct:3},
+  {question:"Resistance means?", options:["Acceptance","Fighting back","Trading","Migration"], correct:1},
+  {question:"Maji Maji war occurred in?", options:["Kenya","Uganda","Tanzania","Rwanda"], correct:2},
+  {question:"Leader of Maji Maji war?", options:["Kinjeketile","Nyerere","Mandela","Kabaka"], correct:0},
+
+  {question:"Independence means?", options:["Foreign rule","Self rule","Trade","War"], correct:1},
+  {question:"Tanganyika got independence in?", options:["1961","1964","1950","1970"], correct:0},
+  {question:"First president of Tanzania?", options:["Nyerere","Kenyatta","Mandela","Nkrumah"], correct:0},
+  {question:"Union of Tanganyika and Zanzibar was in?", options:["1964","1961","1977","1950"], correct:0},
+  {question:"Slave trade involved?", options:["Selling people","Selling goods","Buying land","Farming"], correct:0},
+  {question:"Abolition means?", options:["Start","End","Continue","Change"], correct:1},
+  {question:"Missionaries came to Africa to?", options:["Trade","Spread religion","Farm","Fight"], correct:1},
+  {question:"Explorers came to?", options:["Conquer","Discover","Trade","Farm"], correct:1},
+  {question:"Nationalism means?", options:["Colonial rule","Love for country","Trade","Farming"], correct:1},
+  {question:"Independence movements aimed at?", options:["Colonization","Freedom","Trade","Farming"], correct:1},  
+  {question:"World War II ended in?", options:["1945","1939","1950"], correct:0},
+  {question:"First US president?", options:["Lincoln","Washington","Jefferson"], correct:1},
+  {question:"French Revolution began in?", options:["1789","1804","1776"], correct:0},
+  {question:"Berlin Wall fell in?", options:["1989","1991","1975"], correct:0},
+  {question:"Roman Empire collapsed in?", options:["476 AD","1000 AD","800 AD"], correct:0},
+  {question:"Cold War was between?", options:["USA & USSR","USA & China","UK & Germany"], correct:0},
+  {question:"Independence of India?", options:["1947","1950","1939"], correct:0},
+  {question:"Nelson Mandela became president in?", options:["1994","1990","1980"], correct:0},
+  {question:"World War I started in?", options:["1914","1918","1920"], correct:0},
+  {question:"Great Depression began in?", options:["1929","1939","1918"], correct:0},
+  {question:"UN was founded in?", options:["1945","1950","1939"], correct:0},
+  {question:"American Civil War ended in?", options:["1865","1776","1800"], correct:0},
+  {question:"Industrial Revolution began in?", options:["UK","USA","France"], correct:0},
+  {question:"Who is credited with discovering America?", options:["Columbus","Magellan","Cook"], correct:0},
+  {question:"Slave trade abolished in Britain?", options:["1807","1820","1850"], correct:0},
+  {question:"WWII leader of Germany?", options:["Hitler","Stalin","Churchill"], correct:0},
+  {question:"WWII leader of UK?", options:["Churchill","Roosevelt","Hitler"], correct:0},
+  {question:"WWII leader of USA?", options:["Roosevelt","Truman","Eisenhower"], correct:0},
+  {question:"WWII leader of USSR?", options:["Stalin","Lenin","Trotsky"], correct:0},
+  {question:"WWII leader of Japan?", options:["Hirohito","Tojo","Meiji"], correct:0}
+];
+
+
+
+// ================= VARIABLES =================
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+// ================= LOAD =================
+function loadQuestion() {
+    answered = false;
+
+    let q = quizData[currentQuestion];
+
+    document.getElementById("question").innerText = q.question;
+    document.getElementById("progress").innerText =
+        `Question ${currentQuestion + 1} of ${quizData.length}`;
+
+    let answersHTML = "";
+
+    q.options.forEach((option, index) => {
+        answersHTML += `
+        <button class="answer-btn" onclick="selectAnswer(this, ${index})">
+            ${option}
+        </button>`;
+    });
+
+    document.getElementById("answers").innerHTML = answersHTML;
+}
+
+// ================= SELECT =================
+function selectAnswer(button, index) {
+    if (answered) return;
+    answered = true;
+
+    let correctIndex = quizData[currentQuestion].correct;
+
+    let buttons = document.querySelectorAll(".answer-btn");
+
+    buttons.forEach((btn, i) => {
+        btn.disabled = true;
+
+        if (i === correctIndex) {
+            btn.style.background = "#28a745";
+            btn.style.color = "white";
+        }
+
+        if (i === index && i !== correctIndex) {
+            btn.style.background = "#dc3545";
+            btn.style.color = "white";
+        }
+    });
+
+    if (index === correctIndex) {
+        score++;
+    }
+}
+
+// ================= NEXT =================
+function nextQuestion() {
+    if (currentQuestion < quizData.length - 1) {
+        currentQuestion++;
+        loadQuestion();
+    } else {
+        endQuiz();
+    }
+}
+
+// ================= END =================
+function endQuiz() {
+    let total = quizData.length;
+    let percentage = ((score / total) * 100).toFixed(1);
+
+    document.getElementById("quiz-container").innerHTML = "";
+    document.querySelector(".controls").style.display = "none";
+
+    document.getElementById("result").innerHTML =
+        `🎉 Score: ${score}/${total}<br>(${percentage}%)`;
+}
+
+// ================= START =================
+loadQuestion();
+
+</script>
+
+</body>
+</html>

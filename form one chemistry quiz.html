@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chemistry Quiz</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Card */
+.quiz-card {
+    background: white;
+    padding: 25px;
+    width: 400px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+/* Header */
+.quiz-header {
+    margin-bottom: 15px;
+}
+
+.quiz-header h2 {
+    margin: 0;
+}
+
+.progress {
+    font-size: 14px;
+    color: gray;
+}
+
+/* Question */
+#question {
+    font-size: 18px;
+    margin: 20px 0;
+}
+
+/* Answers */
+.answer-btn {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.answer-btn:hover {
+    background: #f1f1f1;
+}
+
+.selected {
+    background: #007bff;
+    color: white;
+    border: none;
+}
+
+/* Buttons */
+.controls {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.next-btn {
+    background: #28a745;
+    color: white;
+}
+
+.end-btn {
+    background: #dc3545;
+    color: white;
+}
+
+/* Result */
+#result {
+    text-align: center;
+    font-size: 20px;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="quiz-card">
+
+    <div class="quiz-header">
+        <h2>⚡ Chemistry Form One Quiz</h2>
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <div id="quiz-container">
+        <p id="question"></p>
+        <div id="answers"></div>
+    </div>
+
+    <div class="controls">
+        <button class="next-btn" onclick="nextQuestion()">Next</button>
+        <button class="end-btn" onclick="endQuiz()">End Quiz</button>
+    </div>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+// ================= SUBJECTQUESTIONS =================
+
+const quizData = [
+  {question:"Which of the following is a chemical element?", options:["Water","Oxygen","Carbon dioxide","Salt"], correct:1},
+  {question:"Which state of matter has a fixed volume but no fixed shape?", options:["Solid","Liquid","Gas","Plasma"], correct:1},
+  {question:"An atom is the smallest particle of an element that can exist independently.", options:["True","False"], correct:0},
+
+  {question:"What is a compound?", options:[
+    "A substance made of two or more elements chemically combined",
+    "A mixture of gases",
+    "A single atom",
+    "A physical blend of substances"
+  ], correct:0},
+
+  {question:"Which of the following is a physical change?", options:["Burning wood","Rusting iron","Melting ice","Cooking food"], correct:2},
+
+  {question:"Which of the following is a chemical reaction example?", options:[
+    "Rusting and burning of wood",
+    "Melting and freezing",
+    "Dissolving salt in water",
+    "Boiling water"
+  ], correct:0},
+
+  {question:"What is the chemical symbol for Sodium?", options:["Na","S","N","So"], correct:0},
+
+  {question:"Mixtures can be separated by physical methods.", options:["True","False"], correct:0},
+
+  {question:"Which of the following are types of chemical bonds?", options:[
+    "Ionic and covalent bonds",
+    "Solid and liquid bonds",
+    "Metal and plastic bonds",
+    "Heat and light bonds"
+  ], correct:0},
+
+  {question:"What gas is produced when hydrochloric acid reacts with zinc?", options:["Oxygen","Hydrogen","Carbon dioxide","Nitrogen"], correct:1},
+
+  // ================= EXTRA 20 QUESTIONS =================
+
+  {question:"Which particle has a negative charge?", options:["Proton","Neutron","Electron","Nucleus"], correct:2},
+  {question:"The nucleus of an atom contains?", options:["Electrons only","Protons and neutrons","Electrons and protons","Neutrons only"], correct:1},
+  {question:"Which is a noble gas?", options:["Oxygen","Nitrogen","Helium","Hydrogen"], correct:2},
+  {question:"Water is an example of a?", options:["Element","Compound","Mixture","Atom"], correct:1},
+  {question:"Which method separates salt from water?", options:["Filtration","Evaporation","Magnetism","Sieving"], correct:1},
+
+  {question:"pH value of neutral substances is?", options:["0","7","14","1"], correct:1},
+  {question:"Acids have pH values less than?", options:["7","14","0","10"], correct:0},
+  {question:"Bases have pH values greater than?", options:["7","0","1","14"], correct:0},
+  {question:"Which is an acid?", options:["NaOH","HCl","NaCl","H2O"], correct:1},
+  {question:"Which is a base?", options:["HCl","NaOH","CO2","O2"], correct:1},
+
+  {question:"The periodic table is arranged by increasing?", options:["Mass number","Atomic number","Density","Volume"], correct:1},
+  {question:"The number of protons in an atom is called?", options:["Mass number","Atomic number","Valency","Isotope"], correct:1},
+  {question:"Isotopes are atoms with same number of protons but different number of?", options:["Electrons","Neutrons","Protons","Shells"], correct:1},
+  {question:"Which gas supports combustion?", options:["Nitrogen","Carbon dioxide","Oxygen","Helium"], correct:2},
+  {question:"Air is mainly made of?", options:["Oxygen","Hydrogen","Nitrogen","Carbon dioxide"], correct:2},
+
+  {question:"Which is a physical property?", options:["Flammability","Colour","Rusting","Burning"], correct:1},
+  {question:"Separation of iron filings is done by?", options:["Filtration","Evaporation","Magnetism","Distillation"], correct:2},
+  {question:"A mixture of sand and water is separated by?", options:["Evaporation","Filtration","Melting","Combustion"], correct:1},
+  {question:"Chemical change usually produces?", options:["New substance","Same substance","No change","Water only"], correct:0},
+  {question:"Which of these is an element?", options:["H2O","NaCl","O2","CO2"], correct:2}
+];
+
+
+
+// ================= VARIABLES =================
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+// ================= LOAD =================
+function loadQuestion() {
+    answered = false;
+
+    let q = quizData[currentQuestion];
+
+    document.getElementById("question").innerText = q.question;
+    document.getElementById("progress").innerText =
+        `Question ${currentQuestion + 1} of ${quizData.length}`;
+
+    let answersHTML = "";
+
+    q.options.forEach((option, index) => {
+        answersHTML += `
+        <button class="answer-btn" onclick="selectAnswer(this, ${index})">
+            ${option}
+        </button>`;
+    });
+
+    document.getElementById("answers").innerHTML = answersHTML;
+}
+
+// ================= SELECT =================
+function selectAnswer(button, index) {
+    if (answered) return;
+    answered = true;
+
+    let correctIndex = quizData[currentQuestion].correct;
+
+    let buttons = document.querySelectorAll(".answer-btn");
+
+    buttons.forEach((btn, i) => {
+        btn.disabled = true;
+
+        if (i === correctIndex) {
+            btn.style.background = "#28a745";
+            btn.style.color = "white";
+        }
+
+        if (i === index && i !== correctIndex) {
+            btn.style.background = "#dc3545";
+            btn.style.color = "white";
+        }
+    });
+
+    if (index === correctIndex) {
+        score++;
+    }
+}
+
+// ================= NEXT =================
+function nextQuestion() {
+    if (currentQuestion < quizData.length - 1) {
+        currentQuestion++;
+        loadQuestion();
+    } else {
+        endQuiz();
+    }
+}
+
+// ================= END =================
+function endQuiz() {
+    let total = quizData.length;
+    let percentage = ((score / total) * 100).toFixed(1);
+
+    document.getElementById("quiz-container").innerHTML = "";
+    document.querySelector(".controls").style.display = "none";
+
+    document.getElementById("result").innerHTML =
+        `🎉 Score: ${score}/${total}<br>(${percentage}%)`;
+}
+
+// ================= START =================
+loadQuestion();
+
+</script>
+
+</body>
+</html>

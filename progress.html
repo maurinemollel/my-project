@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>StudyMate - Progress</title>
+<link rel="stylesheet" href="style.css">
+
+
+<style>
+/* ===== BODY ===== */
+body {
+    margin: 0;
+    font-family: Arial;
+    text-align: center;
+}
+
+/* ===== NAVBAR ===== */
+
+
+.navbar a {
+    text-decoration: none;
+    background-color: white;
+    padding: 10px 20px;
+    margin: 5px;
+    border-radius: 8px;
+    border: 2px solid black;
+    font-weight: bold;
+    color: black;
+}
+
+.navbar a:hover {
+    background-color: #ffe680;
+}
+
+/* ===== TITLE ===== */
+h1 {
+    color: orange;
+    font-size: 50px;
+  
+}
+
+/* ===== CARDS ===== */
+.card {
+    margin: 20px auto;
+    width: 60%;
+    padding: 20px;
+    border-radius: 10px;
+    background-color: white;
+}
+
+/* ===== PROGRESS BAR ===== */
+.progress-bar {
+    background-color: #ddd;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress {
+    background-color: green;
+    color: white;
+    padding: 10px;
+    text-align: center;
+    width: 0%;
+}
+
+/* ===== BUTTON ===== */
+.update-btn {
+    margin-top: 20px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: none;
+    background-color: darkblue;
+    color: white;
+    cursor: pointer;
+}
+</style>
+
+</head>
+
+</head>
+
+<body>
+
+<nav class="navbar">
+  <a href="homepage.html">🏠 Home</a>
+  <a href="notes.html">📚 Notes</a>
+  <a href="summary.html">✏️ Summary</a>
+  <a href="quiz.html">🧠 Quiz</a>
+  <a href="progress.html">📈 Progress</a>
+  <a href="timetable.html">🗓️ Timetable</a>
+
+<a href="sign-in.html" class="nav-signin-btn">Sign In →</a>
+</nav>
+
+<!-- ===== CONTENT ===== -->
+<h1>Your Progress</h1>
+<p>Track your learning performance</p>
+
+<div class="card">
+    <h3>Notes Completion</h3>
+    <div class="progress-bar">
+        <div id="notesBar" class="progress">0%</div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Summaries Written</h3>
+    <div class="progress-bar">
+        <div id="summaryBar" class="progress">0%</div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Quiz Performance</h3>
+    <div class="progress-bar">
+        <div id="quizBar" class="progress">0%</div>
+    </div>
+</div>
+
+<button class="update-btn" onclick="updateProgress()">Simulate Progress</button>
+
+<script>
+/* ===== LOAD DATA ===== */
+function loadProgress() {
+  let notes = localStorage.getItem("notes") || 0;
+  let summaries = localStorage.getItem("summaries") || 0;
+  let score = localStorage.getItem("score") || 0;
+
+  setBar("notesBar", notes);
+  setBar("summaryBar", summaries);
+  setBar("quizBar", score);
+}
+
+/* ===== UPDATE BAR ===== */
+function setBar(id, value) {
+  let percent = Math.min(value, 100);
+  let bar = document.getElementById(id);
+  bar.style.width = percent + "%";
+  bar.innerText = percent + "%";
+}
+
+/* ===== SIMULATE PROGRESS ===== */
+function updateProgress() {
+  let notes = Math.floor(Math.random() * 100);
+  let summaries = Math.floor(Math.random() * 100);
+  let score = Math.floor(Math.random() * 100);
+
+  localStorage.setItem("notes", notes);
+  localStorage.setItem("summaries", summaries);
+  localStorage.setItem("score", score);
+
+  loadProgress();
+}
+
+/* ===== RUN ON LOAD ===== */
+loadProgress();
+</script>
+
+</body>
+</html>

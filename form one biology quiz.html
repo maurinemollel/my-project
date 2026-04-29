@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biology Quiz</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Card */
+.quiz-card {
+    background: white;
+    padding: 25px;
+    width: 400px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+/* Header */
+.quiz-header {
+    margin-bottom: 15px;
+}
+
+.quiz-header h2 {
+    margin: 0;
+}
+
+.progress {
+    font-size: 14px;
+    color: gray;
+}
+
+/* Question */
+#question {
+    font-size: 18px;
+    margin: 20px 0;
+}
+
+/* Answers */
+.answer-btn {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.answer-btn:hover {
+    background: #f1f1f1;
+}
+
+.selected {
+    background: #007bff;
+    color: white;
+    border: none;
+}
+
+/* Buttons */
+.controls {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.next-btn {
+    background: #28a745;
+    color: white;
+}
+
+.end-btn {
+    background: #dc3545;
+    color: white;
+}
+
+/* Result */
+#result {
+    text-align: center;
+    font-size: 20px;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="quiz-card">
+
+    <div class="quiz-header">
+        <h2>⚡ Biology Quiz</h2>
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <div id="quiz-container">
+        <p id="question"></p>
+        <div id="answers"></div>
+    </div>
+
+    <div class="controls">
+        <button class="next-btn" onclick="nextQuestion()">Next</button>
+        <button class="end-btn" onclick="endQuiz()">End Quiz</button>
+    </div>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+// ================= SUBJECTQUESTIONS =================
+const quizData = [
+  {question:"What is biology?", options:["Study of plants","Study of life","Study of animals","Study of earth"], correct:1},
+  {question:"Basic unit of life is?", options:["Tissue","Organ","Cell","System"], correct:2},
+  {question:"Which organ pumps blood?", options:["Lungs","Brain","Heart","Kidney"], correct:2},
+  {question:"Plants make food by?", options:["Respiration","Photosynthesis","Digestion","Excretion"], correct:1},
+  {question:"Chlorophyll is found in?", options:["Roots","Leaves","Stem","Flowers"], correct:1},
+  {question:"Human skeleton provides?", options:["Digestion","Support","Breathing","Circulation"], correct:1},
+  {question:"Which gas do plants use?", options:["Oxygen","Carbon dioxide","Nitrogen","Hydrogen"], correct:1},
+  {question:"Which gas do humans inhale?", options:["Carbon dioxide","Oxygen","Nitrogen","Hydrogen"], correct:1},
+  {question:"Blood is pumped through?", options:["Veins only","Arteries only","Blood vessels","Nerves"], correct:2},
+  {question:"Which organ filters blood?", options:["Heart","Liver","Kidney","Lungs"], correct:2},
+
+  {question:"Digestion starts in?", options:["Stomach","Mouth","Small intestine","Large intestine"], correct:1},
+  {question:"Enzymes help in?", options:["Movement","Digestion","Breathing","Excretion"], correct:1},
+  {question:"Largest organ in human body?", options:["Heart","Skin","Liver","Brain"], correct:1},
+  {question:"Plants store food as?", options:["Glucose","Starch","Protein","Fat"], correct:1},
+  {question:"Which part absorbs water?", options:["Leaf","Root","Stem","Flower"], correct:1},
+  {question:"Transpiration occurs in?", options:["Roots","Leaves","Stem","Flowers"], correct:1},
+  {question:"Animals without backbone are?", options:["Vertebrates","Invertebrates","Mammals","Birds"], correct:1},
+  {question:"Which is a vertebrate?", options:["Earthworm","Fish","Snail","Insect"], correct:1},
+  {question:"Respiration releases?", options:["Energy","Water","Oxygen","Food"], correct:0},
+  {question:"Which system transports oxygen?", options:["Digestive","Circulatory","Nervous","Excretory"], correct:1},
+
+  {question:"Nervous system controls?", options:["Movement","Thinking","Coordination","All"], correct:3},
+  {question:"Brain is part of?", options:["Digestive","Nervous","Respiratory","Circulatory"], correct:1},
+  {question:"Spinal cord is protected by?", options:["Skull","Ribs","Vertebrae","Muscles"], correct:2},
+  {question:"Which sense organ sees?", options:["Ear","Eye","Nose","Skin"], correct:1},
+  {question:"Which sense organ hears?", options:["Eye","Ear","Nose","Tongue"], correct:1},
+  {question:"Which organ smells?", options:["Ear","Nose","Eye","Skin"], correct:1},
+  {question:"Which organ tastes?", options:["Tongue","Eye","Ear","Nose"], correct:0},
+  {question:"Which group lays eggs?", options:["Mammals","Birds","Humans","Whales"], correct:1},
+  {question:"Warm-blooded animals include?", options:["Fish","Reptiles","Birds","Amphibians"], correct:2},
+  {question:"Cold-blooded animals include?", options:["Birds","Mammals","Reptiles","Humans"], correct:2},
+
+  {question:"Photosynthesis produces?", options:["Oxygen","Carbon dioxide","Nitrogen","Hydrogen"], correct:0},
+  {question:"Plants need sunlight for?", options:["Respiration","Photosynthesis","Excretion","Movement"], correct:1},
+  {question:"Water is absorbed by?", options:["Stem","Leaves","Roots","Flowers"], correct:2},
+  {question:"Which nutrient builds body?", options:["Carbohydrates","Proteins","Fats","Vitamins"], correct:1},
+  {question:"Which nutrient gives energy?", options:["Proteins","Carbohydrates","Vitamins","Minerals"], correct:1},
+  {question:"Which nutrient protects body?", options:["Vitamins","Fats","Carbohydrates","Proteins"], correct:0},
+  {question:"Deficiency of vitamin C causes?", options:["Rickets","Scurvy","Kwashiorkor","Anemia"], correct:1},
+  {question:"Deficiency of iron causes?", options:["Scurvy","Rickets","Anemia","Kwashiorkor"], correct:2},
+  {question:"Balanced diet contains?", options:["One nutrient","Two nutrients","All nutrients","Water only"], correct:2},
+  {question:"Excretion removes?", options:["Food","Waste","Water","Air"], correct:1},
+
+  {question:"Kidney produces?", options:["Blood","Urine","Oxygen","Hormones"], correct:1},
+  {question:"Skin helps in?", options:["Digestion","Excretion","Respiration","Circulation"], correct:1},
+  {question:"Reproduction ensures?", options:["Growth","Survival of species","Movement","Digestion"], correct:1},
+  {question:"Male reproductive cell is?", options:["Egg","Sperm","Zygote","Embryo"], correct:1},
+  {question:"Female reproductive cell is?", options:["Sperm","Egg","Zygote","Embryo"], correct:1},
+  {question:"Fertilization occurs when?", options:["Cells divide","Egg meets sperm","Food digests","Oxygen enters"], correct:1},
+  {question:"Habitat is?", options:["Food","Home of organism","Water","Air"], correct:1},
+  {question:"Adaptation helps organism to?", options:["Die","Survive","Sleep","Eat"], correct:1},
+  {question:"Food chain shows?", options:["Energy flow","Water cycle","Air movement","Digestion"], correct:0},
+  {question:"Environment includes?", options:["Living things only","Non-living only","Both living and non-living","Water only"], correct:2}
+];
+
+
+// ================= VARIABLES =================
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+// ================= LOAD =================
+function loadQuestion() {
+    answered = false;
+
+    let q = quizData[currentQuestion];
+
+    document.getElementById("question").innerText = q.question;
+    document.getElementById("progress").innerText =
+        `Question ${currentQuestion + 1} of ${quizData.length}`;
+
+    let answersHTML = "";
+
+    q.options.forEach((option, index) => {
+        answersHTML += `
+        <button class="answer-btn" onclick="selectAnswer(this, ${index})">
+            ${option}
+        </button>`;
+    });
+
+    document.getElementById("answers").innerHTML = answersHTML;
+}
+
+// ================= SELECT =================
+function selectAnswer(button, index) {
+    if (answered) return;
+    answered = true;
+
+    let correctIndex = quizData[currentQuestion].correct;
+
+    let buttons = document.querySelectorAll(".answer-btn");
+
+    buttons.forEach((btn, i) => {
+        btn.disabled = true;
+
+        if (i === correctIndex) {
+            btn.style.background = "#28a745";
+            btn.style.color = "white";
+        }
+
+        if (i === index && i !== correctIndex) {
+            btn.style.background = "#dc3545";
+            btn.style.color = "white";
+        }
+    });
+
+    if (index === correctIndex) {
+        score++;
+    }
+}
+
+// ================= NEXT =================
+function nextQuestion() {
+    if (currentQuestion < quizData.length - 1) {
+        currentQuestion++;
+        loadQuestion();
+    } else {
+        endQuiz();
+    }
+}
+
+// ================= END =================
+function endQuiz() {
+    let total = quizData.length;
+    let percentage = ((score / total) * 100).toFixed(1);
+
+    document.getElementById("quiz-container").innerHTML = "";
+    document.querySelector(".controls").style.display = "none";
+
+    document.getElementById("result").innerHTML =
+        `🎉 Score: ${score}/${total}<br>(${percentage}%)`;
+}
+
+// ================= START =================
+loadQuestion();
+
+</script>
+
+</body>
+</html>
